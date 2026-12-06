@@ -77,8 +77,6 @@ h3{font-size:13px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;
 .sugg .none{padding:12px 14px;color:var(--muted);font-size:14px}
 .tag{display:inline-block;font-size:10px;letter-spacing:1.2px;font-weight:700;text-transform:uppercase;color:var(--red-2);border:1px solid var(--red-line);border-radius:4px;padding:1px 5px;margin-left:4px;vertical-align:1px}
 .go{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.counts{display:flex;gap:18px;flex-wrap:wrap;margin-top:20px;font-size:12px;color:var(--dim);letter-spacing:1.4px;text-transform:uppercase}
-.counts b{color:var(--text);font-weight:700}
 .globe-box{position:relative;width:100%;max-width:540px;margin:0 auto;aspect-ratio:1;touch-action:none;cursor:grab;user-select:none}
 .globe-box:active{cursor:grabbing}
 .globe-box canvas{width:100%;height:100%;display:block}
@@ -316,7 +314,6 @@ footer{padding:2.5rem 6%;border-top:1px solid rgba(255,255,255,0.06);display:fle
       <button class="btn" id="surpriseWorld">✦ Surprise me · World</button>
     </div>
     <div class="status" id="status" aria-live="polite"></div>
-    <div class="counts"><span><b id="cC">0</b> cities</span><span><b id="cN">0</b> countries</span><span>Status <b id="cStatus">Homebody</b> · <b id="cXP">0</b> XP</span></div>
   </div>
   <div>
     <div class="globe-box" id="globeBox" role="application" aria-label="Globe. Drag to turn it; tap a spot to pick the nearest place.">
@@ -417,14 +414,14 @@ const norm=s=>s.normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/
 /* ---------- places ---------- */
 // [name, sub, cc, lat, lng, pop, kind]
 const P=DATA.places.map((p,i)=>({i,name:p[0],sub:p[1],cc:p[2],lat:p[3],lng:p[4],pop:p[5],kind:p[6],key:norm(p[0])}));
+// The capital is the biggest place with the capital's name in that country (Costa Rica has two San Josés)
+const CAPS=new Set();{const best={};for(const p of P){const c=C[p.cc];if(!c)continue;const names=c.cap?c.cap.split(', ').map(norm):[];if(c.capPlace)names.push(norm(c.capPlace));if(!names.includes(p.key))continue;const k=p.cc+'|'+p.key;if(!best[k]||(p.pop||0)>(best[k].pop||0))best[k]=p}for(const k in best)CAPS.add(best[k])}
 const bigPool=P.filter(p=>p.pop>=250000||isCapital(p));
 // Countries as searchable entries: centred on the capital when we have it
 const K=Object.keys(C).filter(cc=>C[cc].n&&C[cc].cur&&C[cc].cur.length).map(cc=>{const c=C[cc];const cap=P.find(p=>p.cc===cc&&isCapital(p));
   return {name:c.n,sub:'',cc,lat:cap?cap.lat:c.ll[0],lng:cap?cap.lng:c.ll[1],pop:c.pop?c.pop[0]:0,kind:'k',key:norm(c.n),alts:(c.alt||[]).map(norm).filter(Boolean)}});
 const ALL=P.concat(K);
-function isCapital(p){const c=C[p.cc];if(!c)return false;if(c.capPlace&&norm(c.capPlace)===p.key)return true;return !!(c.cap&&c.cap.split(', ').some(x=>norm(x)===p.key))}
-$('cC').textContent=P.filter(p=>p.kind==='c').length.toLocaleString('en-IN');
-$('cN').textContent=new Set(P.map(p=>p.cc)).size;
+function isCapital(p){return CAPS.has(p)}
 const cname=cc=>(C[cc]&&C[cc].n)||cc;
 const flag=cc=>(C[cc]&&C[cc].flag)||'';
 function placeLine(p){
@@ -609,7 +606,6 @@ function renderPassport(){
   const x=xpOf(st),L=levelOf(x.xp);
   $('sConts').textContent=x.conts;
   $('xLvl').textContent=L.name;$('xXP').textContent=x.xp.toLocaleString('en-IN')+' XP';
-  $('cStatus').textContent=L.name;$('cXP').textContent=x.xp.toLocaleString('en-IN');
   $('xBar').style.width=(L.next?100*(x.xp-L.min)/(L.next.min-L.min):100)+'%';
   const list=tab==='saved'?pp.saved.map(k=>st.find(s=>s.k===k)).filter(Boolean):st.slice().reverse();
   $('wall').innerHTML=list.length?list.slice(0,80).map(s=>`<button class="mini" data-k="${esc(s.k)}" title="${esc(s.name+', '+cname(s.cc)+' · stamp Nº '+s.no+' · '+s.date)}"><span class="fl">${esc(flag(s.cc))}</span><span class="v">${esc(s.name)}</span><span class="no">${String(s.no).padStart(3,'0')}</span>${pp.saved.includes(s.k)?'<span class="sv">★</span>':''}</button>`).join('')
