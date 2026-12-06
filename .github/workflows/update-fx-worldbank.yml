@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get the site files
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Get the latest World Bank figures
         run: |
@@ -38,8 +38,10 @@ jobs:
           Safety rules:
           - If anything looks wrong, the old file is kept and the run fails, so GitHub shows a red mark.
           - A country's figure is only replaced by one for the same or a later year.
-          - Price levels are always replaced as one complete set from one year, so countries
-            are never compared across different years or bases.
+          - Price levels are always replaced as one complete set from one World Bank release, so
+            every country is on the same base. Each country uses the newest year; a country with no
+            figure for that year keeps its figure from up to 2 years earlier, marked with its year
+            ("ply"), and the page shows both years when they differ.
           """
           import datetime
           import json
@@ -138,7 +140,8 @@ jobs:
               if not old or new[-1][0] >= old[-1][0]:
                   if new != old:
                       countries[cc]["inf"], changed = new, changed + 1
-          # Price level: one complete set from the latest year that covers at least 120 countries
+          # Price level: one complete set from the latest year that covers at least 120 countries,
+          # with a country's figure from up to 2 years earlier where the newest year has none
           counts = {}
           for years in plr.values():
               for y in years:
@@ -155,16 +158,26 @@ jobs:
               if not india or not us or not (0.1 < india / us < 0.6):
                   fail(f"Price levels for {year} look wrong: India {india}, US {us}. India is usually about a quarter "
                        "of the US level. Old file kept.")
-              before = {cc: c.get("pl") for cc, c in countries.items()}
+              snapshot = lambda: {cc: (c.get("pl"), c.get("ply")) for cc, c in countries.items()}
+              before, older = snapshot(), []
               for cc, c in countries.items():
-                  v = plr.get(cc, {}).get(year)
-                  if v:
-                      c["pl"] = round(v, 4)
-                  else:
+                  years = plr.get(cc, {})
+                  use = next((y for y in (year, year - 1, year - 2) if years.get(y)), None)
+                  if use is None:
                       c.pop("pl", None)
-              if before != {cc: c.get("pl") for cc, c in countries.items()}:
+                      c.pop("ply", None)
+                      continue
+                  c["pl"] = round(years[use], 4)
+                  if use == year:
+                      c.pop("ply", None)
+                  else:
+                      c["ply"] = use
+                      older.append(f"{cc} {use}")
+              if before != snapshot():
                   changed += 1
               meta["priceLevelYear"] = year
+              if older:
+                  print(f"{len(older)} countries have no {year} price level and use an earlier year: " + ", ".join(older))
 
           meta["checked"] = datetime.date.today().isoformat()
           meta["note"] = ("Population SP.POP.TOTL, inflation FP.CPI.TOTL.ZG, price level " + pl_code

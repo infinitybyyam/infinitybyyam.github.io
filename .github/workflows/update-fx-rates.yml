@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get the site files
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Get today's exchange rates
         env:
@@ -66,15 +66,20 @@ jobs:
                   return json.loads(r.read().decode("utf-8"))
 
 
+          # Ask both copies of the source and keep whichever has the newer date:
+          # one of them can lag a few hours behind the other.
           latest, problems = None, []
           for url in SOURCES:
               try:
                   j = get(url)
-                  if isinstance(j, dict) and isinstance(j.get("inr"), dict) and j.get("date"):
+                  if not (isinstance(j, dict) and isinstance(j.get("inr"), dict) and j.get("date")):
+                      problems.append(url + ": unexpected reply")
+                      continue
+                  datetime.date.fromisoformat(j["date"])
+                  print(f"{url.split('/')[2]} has rates for {j['date']}")
+                  if latest is None or j["date"] > latest["date"]:
                       latest = j
-                      break
-                  problems.append(url + ": unexpected reply")
-              except Exception as e:  # network error, bad JSON
+              except Exception as e:  # network error, bad JSON, bad date
                   problems.append(url + ": " + str(e))
           if latest is None:
               fail("Could not get today's rates from either source, so the old file is kept. " + " | ".join(problems))
