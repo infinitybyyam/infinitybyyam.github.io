@@ -378,10 +378,9 @@ footer{padding:2.5rem 6%;border-top:1px solid rgba(255,255,255,0.06);display:fle
 
 <section class="sources note" aria-label="Where the data comes from">
   <h3>Where the numbers come from</h3>
-  <p><b>Exchange rates:</b> daily mid-market reference rates from the free, open currency-api (CC0), saved to this site every morning. Banks and money changers charge their own margin on top.</p>
+  <p><b>Exchange rates:</b> official central bank rates, mostly from the European Central Bank, updated every working day. Banks and money changers add their own margin.</p>
   <p><b>Prices and inflation:</b> from the World Bank, checked for updates every month. Price levels compare what the same goods cost across a whole country, so they are a rough guide, not tourist prices.</p>
   <p><b>Places and country facts:</b> cities from GeoNames (CC BY 4.0); capitals, languages and currencies from the open world-countries dataset (ODbL).</p>
-  <p>Nothing on this page is advice, and Infinity by Yam earns nothing from it.</p>
 </section>
 
 </main>
@@ -406,7 +405,7 @@ let RAW;
 try{RAW=await Promise.all(['places','countries','fx','land'].map(n=>fetch(BASE+n+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(n);return r.json()})))}
 catch(e){$('status').textContent='The data could not be loaded just now. Please refresh the page in a minute.';return}
 const [PL,CO,FX,LANDT]=RAW;
-const DATA={places:PL.places,countries:CO.countries,fxh:FX.rates,fxDates:FX.dates,wb:CO.worldBank||{}};
+const DATA={places:PL.places,countries:CO.countries,fxh:FX.rates,fxDates:FX.dates,fxSrc:FX.sources||{},wb:CO.worldBank||{}};
 const LAND=G.feature(LANDT,LANDT.objects.land);
 $('status').textContent='';$('q').disabled=false;
 const C=DATA.countries;
@@ -439,7 +438,7 @@ let W=0,DPR=1,rot=[-78,-22,0],sel=null,lastTouch=0,flying=null,pulse=0;
 const proj=G.geoOrthographic().clipAngle(90);
 const path=G.geoPath(proj,ctx);
 const grat=G.geoGraticule10();
-const dots=P.filter(p=>p.pop>=300000);
+const dots=P.filter(p=>p.pop>=100000||isCapital(p)); // every city of 100,000+ people, plus every capital
 function size(){DPR=Math.min(2,window.devicePixelRatio||1);W=box.clientWidth;cv.width=W*DPR;cv.height=W*DPR;proj.translate([W/2,W/2]).scale(W/2-6);draw()}
 let _hp=null,_hpcc=null;
 function homePt(){if(_hpcc===HOME)return _hp;const cap=P.find(p=>p.cc===HOME&&isCapital(p));const ll=(C[HOME]&&C[HOME].ll)||[0,0];_hpcc=HOME;_hp=cap?{lat:cap.lat,lng:cap.lng}:{lat:ll[0],lng:ll[1]};return _hp}
@@ -662,13 +661,7 @@ function fmtPop(n){return n>=1e7?(n/1e7).toFixed(n>=1e9?0:1)+' crore':n>=1e5?(n/
 /* ---------- money (everything against HOME) ---------- */
 let liveFx=null,liveFxDate=null,fxTried=false;
 const todayUTC=()=>new Date().toISOString().slice(0,10);
-async function getFx(){
-  if(fxTried)return;fxTried=true;
-  if(DATA.fxDates[DATA.fxDates.length-1]>=todayUTC())return; // our file already has today's rate
-  for(const u of['https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.min.json','https://latest.currency-api.pages.dev/v1/currencies/inr.min.json']){
-    try{const r=await fetch(u);if(!r.ok)continue;const j=await r.json();if(j&&j.inr&&j.date){liveFx=j.inr;liveFxDate=j.date;return}}catch(e){}
-  }
-}
+async function getFx(){} // all rates come from this site's own daily file, so every visitor sees the same official figures
 const perINR=(code,i)=>{code=code.toLowerCase();if(code==='inr')return 1;const h=DATA.fxh[code];return h?h[i]:null};
 const livePerINR=code=>{code=code.toLowerCase();if(code==='inr')return 1;return liveFx&&liveFx[code]};
 // Price of 1 unit of `code` in home currency, month by month: [{d,v}]
@@ -712,8 +705,15 @@ function chart(s,unit,code){
     <text x="${L}" y="${H-6}" class="cd">${fmtD(s[0].d)}</text><text x="${W-R}" y="${H-6}" text-anchor="end" class="cd">${fmtD(s[s.length-1].d)}</text>
   </svg>`;
 }
-function asOf(d){const age=Math.round((new Date(todayUTC())-new Date(d))/864e5);const tag=age<=0?'Today':age===1?'Yesterday':age<=4?age+' days old':'May be out of date';
-  return `<div class="asof ${age<=1?'live':''}"><i></i>Rate as of <b>${fmtD(d)}</b><span>${tag}</span></div>`}
+function lastWorkday(){const t=new Date(todayUTC()+'T00:00:00Z');do{t.setUTCDate(t.getUTCDate()-1)}while(t.getUTCDay()===0||t.getUTCDay()===6);return t.toISOString().slice(0,10)}
+function workdaysBetween(a,b){let n=0;const t=new Date(a+'T00:00:00Z'),e=new Date(b+'T00:00:00Z');while(t<e){t.setUTCDate(t.getUTCDate()+1);const w=t.getUTCDay();if(w&&w!==6)n++}return n}
+const fmtDW=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+function asOf(d){const lw=lastWorkday();const fresh=d>=lw;const late=fresh?0:workdaysBetween(d,lw);
+  const tag=d>=todayUTC()?'Today':fresh?'Latest':late<=2?late+' working day'+(late>1?'s':'')+' old':'May be out of date';
+  return `<div class="asof ${fresh?'live':''}"><i></i>Rate as of <b>${fmtDW(d)}</b><span>${tag}</span></div>`}
+const SRC={ecb:'European Central Bank reference rate, set at 14:15 CET on working days',cb:'central bank or other official reference rate',api:'open currency-api rate'};
+function srcText(code){const H=homeCur()[0];const a=DATA.fxSrc[code.toLowerCase()],b=H==='INR'?null:DATA.fxSrc[H.toLowerCase()];
+  if(!a)return 'Reference rate';if(!b||a===b)return 'Source: '+SRC[a];return 'Sources: '+code+' '+SRC[a]+'; '+H+' '+SRC[b]}
 function fxPanel(c,cur){
   const s=fxSeries(cur[0]);const hc=homeCur();
   if(!s||s.length<2)return `<div class="card tile" style="grid-column:1/-1"><div class="k">FX · ${esc(cur[1]||cur[0])}</div><p>No exchange rate between ${esc(hc[1])} and ${esc(cur[1]||cur[0])} is available in our source, so this isn't shown.</p></div>`;
@@ -730,7 +730,7 @@ function fxPanel(c,cur){
       </div></div>
     <div class="chips">${chip('1 month',nearest(s,30),now,code)}${chip('1 year',nearest(s,365),now,code)}${chip('Since '+fmtD(s[0].d).replace(/^\d+ /,''),s[0],now,code)}</div>
     ${chart(s,unit,code)}
-    <div class="src">${esc(hc[0])} per ${unit>1?unit.toLocaleString(LOC())+' ':''}${esc(code)}. Daily mid-market reference rates, not a bank's buying or selling rate. Banks and exchange counters add their own margin. ▲ means the trip costs you more than before.</div>
+    <div class="src">${esc(hc[0])} per ${unit>1?unit.toLocaleString(LOC())+' ':''}${esc(code)}. ${esc(srcText(code))}; not a bank's buying or selling rate. Banks and exchange counters add their own margin. ▲ means the trip costs you more than before.</div>
   </div>`;
 }
 function wireConverter(code){
