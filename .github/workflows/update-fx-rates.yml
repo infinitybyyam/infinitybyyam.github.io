@@ -1,15 +1,17 @@
 name: Update FX rates
 
-# Saves today's exchange rates for FX Finder (Products/fx_finder.html) once a day,
-# adding one new point to Products/fx_data/fx.json. Rates come from the free, open
-# currency-api (CC0), as units of each currency per 1 Indian rupee.
+# Saves the latest exchange rates for FX Finder (Products/fx_finder.html), adding one
+# point per working day to Products/fx_data/fx.json, as units of each currency per 1 rupee.
+# Major currencies: European Central Bank reference rates; the rest: other central banks
+# (both via Frankfurter, free, no key), then the open currency-api (CC0) for any gaps.
 # If nothing new has been published, nothing is committed. If the download fails or
 # the numbers look wrong, the old file is kept and this run shows a red mark with a
 # plain-language reason (GitHub also emails you). Older rates never replace newer ones.
 
 on:
   schedule:
-    - cron: "23 4 * * *"   # every day at 04:23 UTC (09:53 India time)
+    - cron: "23 4 * * *"     # every day at 04:23 UTC (09:53 India time): backup run
+    - cron: "41 16 * * 1-5"  # weekdays at 16:41 UTC (22:11 India time), after the ECB publishes
   workflow_dispatch:        # adds a "Run workflow" button to run it by hand
     inputs:
       allow_big_move:
@@ -27,16 +29,27 @@ jobs:
       - name: Get the site files
         uses: actions/checkout@v5
 
-      - name: Get today's exchange rates
+      - name: Get the latest exchange rates
         env:
           ALLOW_BIG_MOVE: ${{ inputs.allow_big_move }}
         run: |
           python3 - <<'PY'
-          """Add today's rupee exchange rates to Products/fx_data/fx.json.
+          """Add the latest rupee exchange rates to Products/fx_data/fx.json.
+
+          Where the rates come from, in order:
+            1. European Central Bank reference rates (via Frankfurter, free, no key) for the ~30
+               currencies the ECB publishes. These set the date of the saved point: the ECB working
+               day they belong to (set at 14:15 CET). Weekends and holidays add nothing new.
+            2. Other central banks and official sources (also via Frankfurter) for the rest,
+               if their figure is no more than 7 days older than the ECB date.
+            3. The open fawazahmed0 currency-api (CC0) for anything still missing.
+          If the ECB set can't be reached, the job falls back to source 2, then 3, and says so.
 
           Safety rules:
           - If anything looks wrong, the old file is kept and the run fails, so GitHub shows a red mark.
-          - Older rates never replace newer ones; a date already saved is never saved twice.
+          - Older rates never replace newer ones. A point for the same date is only rewritten if the
+            numbers differ (for example, a better source for a day already saved). Weekend points from
+            the last 7 days are removed once an ECB working-day set is available.
           - Only currencies already in the file are tracked, so no crypto or metals creep in.
           - Days older than about 2 months are thinned to one a month, so the file stays small.
           """
@@ -47,17 +60,23 @@ jobs:
           import urllib.request
 
           OUT = "Products/fx_data/fx.json"
-          SOURCES = [
+          FRANK = "https://api.frankfurter.dev/v2"
+          CURRENCY_API = [
               "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.min.json",
               "https://latest.currency-api.pages.dev/v1/currencies/inr.min.json",
           ]
           UA = "InfinityByYam-FXFinder/1.0 (+https://infinitybyyam.github.io/Products/fx_finder.html)"
           KEEP_DAILY_DAYS = 60
+          NAMES = {"ecb": "European Central Bank", "cb": "other central banks (Frankfurter)", "api": "currency-api"}
 
 
           def fail(msg):
               print("::error::" + msg)
               sys.exit(1)
+
+
+          def warn(msg):
+              print("::warning::" + msg)
 
 
           def get(url):
@@ -66,58 +85,143 @@ jobs:
                   return json.loads(r.read().decode("utf-8"))
 
 
-          # Ask both copies of the source and keep whichever has the newer date:
-          # one of them can lag a few hours behind the other.
-          latest, problems = None, []
-          for url in SOURCES:
+          def day(s):
+              return datetime.date.fromisoformat(str(s)[:10])
+
+
+          def frankfurter(path):
+              """Return {code: (date, rate)} from a Frankfurter v2 reply (a list of {date, base, quote, rate})."""
+              out = {}
+              rows = get(FRANK + path)
+              if not isinstance(rows, list):
+                  raise ValueError("unexpected reply: " + str(rows)[:200])
+              for row in rows:
+                  try:
+                      if str(row.get("base", "")).upper() != "INR":
+                          continue
+                      code, rate, d = str(row["quote"]).lower(), float(row["rate"]), day(row["date"])
+                  except (KeyError, TypeError, ValueError):
+                      continue
+                  if rate > 0 and (code not in out or d > out[code][0]):
+                      out[code] = (d, rate)
+              return out
+
+
+          today = datetime.datetime.now(datetime.timezone.utc).date()
+
+          # 1. ECB set
+          ecb, problems = {}, []
+          try:
+              raw = frankfurter("/providers/ecb/rates?base=inr")
+              if raw:
+                  newest = max(d for d, _ in raw.values())
+                  ecb = {c: r for c, (d, r) in raw.items() if d == newest and c != "inr"}
+                  if len(ecb) < 25 or "usd" not in ecb:
+                      problems.append(f"ECB set looked incomplete ({len(ecb)} currencies)")
+                      ecb = {}
+                  else:
+                      ecb_date = newest
+                      print(f"ECB: {len(ecb)} currencies for {ecb_date}")
+          except Exception as e:
+              problems.append("ECB via Frankfurter: " + str(e))
+
+          # 2. Other central banks
+          banks = {}
+          try:
+              banks = frankfurter("/rates?base=inr")
+              print(f"Frankfurter all sources: {len(banks)} codes")
+          except Exception as e:
+              problems.append("Frankfurter all sources: " + str(e))
+
+          # 3. currency-api (newest of its two copies)
+          capi, capi_date = {}, None
+          for url in CURRENCY_API:
               try:
                   j = get(url)
-                  if not (isinstance(j, dict) and isinstance(j.get("inr"), dict) and j.get("date")):
-                      problems.append(url + ": unexpected reply")
-                      continue
-                  datetime.date.fromisoformat(j["date"])
-                  print(f"{url.split('/')[2]} has rates for {j['date']}")
-                  if latest is None or j["date"] > latest["date"]:
-                      latest = j
-              except Exception as e:  # network error, bad JSON, bad date
-                  problems.append(url + ": " + str(e))
-          if latest is None:
-              fail("Could not get today's rates from either source, so the old file is kept. " + " | ".join(problems))
+                  if isinstance(j, dict) and isinstance(j.get("inr"), dict) and j.get("date"):
+                      d = day(j["date"])
+                      if capi_date is None or d > capi_date:
+                          capi = {k: v for k, v in j["inr"].items() if isinstance(v, (int, float)) and v > 0}
+                          capi_date = d
+              except Exception as e:
+                  problems.append(url.split("/")[2] + ": " + str(e))
+          if capi_date:
+              print(f"currency-api: {len(capi)} currencies for {capi_date}")
 
-          date, rates = latest["date"], latest["inr"]
-          try:
-              day = datetime.date.fromisoformat(date)
-          except ValueError:
-              fail("The source gave a date that isn't a date: " + repr(date))
-          if day > datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=1):
-              fail("The source says its rates are from " + date + ", which is in the future. Old file kept.")
-          numbers = {k: v for k, v in rates.items() if isinstance(v, (int, float)) and v > 0}
-          if len(numbers) < 120:
-              fail(f"Only {len(numbers)} currencies came back (expected 150 or so). Old file kept.")
-          usd = numbers.get("usd")
-          if not usd or not (0.004 < usd < 0.05):
-              fail(f"The rupee-to-dollar rate looks wrong ({usd} dollars per rupee). Old file kept.")
+          # Decide the date of this point
+          if ecb:
+              date = ecb_date
+          elif banks.get("usd"):
+              date = banks["usd"][0]
+              warn("The ECB set wasn't available, so this point is dated by other central banks' dollar rate. " + " | ".join(problems))
+          elif capi_date:
+              date = capi_date
+              warn("Neither ECB nor other central banks were available; using currency-api only. " + " | ".join(problems))
+          else:
+              fail("Could not get rates from any source, so the old file is kept. " + " | ".join(problems))
+          if date > today + datetime.timedelta(days=1):
+              fail(f"The rates say they are from {date}, which is in the future. Old file kept.")
 
           with open(OUT, encoding="utf-8") as f:
               data = json.load(f)
           dates, series = data["dates"], data["rates"]
-          if date <= dates[-1]:
-              print(f"No new rates yet: the newest saved day is {dates[-1]} and the source still says {date}.")
+
+          values, used = {}, {"ecb": 0, "cb": 0, "api": 0}
+          src = {}
+          for code in series:
+              if code in ecb:
+                  values[code], src[code] = ecb[code], "ecb"
+              elif code in banks and date - datetime.timedelta(days=7) <= banks[code][0] <= date + datetime.timedelta(days=2):
+                  values[code], src[code] = banks[code][1], "cb"
+              elif code in capi:
+                  values[code], src[code] = capi[code], "api"
+              else:
+                  continue
+              used[src[code]] += 1
+          if len(values) < 120:
+              fail(f"Only {len(values)} currencies could be filled (expected 150 or so). Old file kept.")
+          usd = values.get("usd")
+          if not usd or not (0.004 < usd < 0.05):
+              fail(f"The rupee-to-dollar rate looks wrong ({usd} dollars per rupee). Old file kept.")
+
+          # Weekend points come only from a source that keeps publishing when markets are shut.
+          # Once the ECB set is in hand, drop any saved in the last 7 days that are newer than it.
+          if ecb:
+              drop = [i for i, d in enumerate(dates)
+                      if d > date.isoformat() and day(d).weekday() >= 5 and day(d) >= date - datetime.timedelta(days=7)]
+              if drop:
+                  print("Removing weekend points from the old source: " + ", ".join(dates[i] for i in drop))
+                  keep_i = [i for i in range(len(dates)) if i not in drop]
+                  dates[:] = [dates[i] for i in keep_i]
+                  for code in series:
+                      series[code] = [series[code][i] for i in keep_i]
+
+          last = dates[-1]
+          if date.isoformat() < last:
+              print(f"No new rates: the newest saved day is {last} and the newest source date is {date}.")
               sys.exit(0)
 
-          prev_usd = next((v for v in reversed(series.get("usd", [])) if v), None)
+          prev_usd = next((v for v in reversed(series.get("usd", [])[:-1] if date.isoformat() == last else series.get("usd", [])) if v), None)
           if prev_usd and abs(usd / prev_usd - 1) > 0.15 and os.environ.get("ALLOW_BIG_MOVE") != "true":
-              fail(f"The dollar moved {abs(usd / prev_usd - 1):.0%} against the rupee since {dates[-1]}. "
-                   "That is too big to trust without a look, so the old file is kept. "
-                   "If it is real, open Actions > Update FX rates > Run workflow and tick the box to accept it.")
+              fail(f"The dollar moved {abs(usd / prev_usd - 1):.0%} against the rupee. That is too big to trust without a look, "
+                   "so the old file is kept. If it is real, open Actions > Update FX rates > Run workflow and tick the box to accept it.")
 
-          for code, arr in series.items():
-              v = numbers.get(code)
-              arr.append(float(f"{v:.6g}") if v else None)
-          dates.append(date)
+          new_point = {code: float(f"{values[code]:.6g}") if code in values else None for code in series}
+          if date.isoformat() == last:
+              old_point = {code: arr[-1] for code, arr in series.items()}
+              if old_point == new_point and data.get("sources") == src:
+                  print(f"No change: {last} is already saved with the same rates.")
+                  sys.exit(0)
+              for code, arr in series.items():
+                  arr[-1] = new_point[code]
+              print(f"Rewrote {last} with better sources.")
+          else:
+              for code, arr in series.items():
+                  arr.append(new_point[code])
+              dates.append(date.isoformat())
 
           # Thin old days to the first saved day of each month
-          cutoff = (day - datetime.timedelta(days=KEEP_DAILY_DAYS)).isoformat()
+          cutoff = (date - datetime.timedelta(days=KEEP_DAILY_DAYS)).isoformat()
           keep, seen_months = [], set()
           for i, d in enumerate(dates):
               if d >= cutoff:
@@ -127,14 +231,15 @@ jobs:
                   keep.append(i)
           data["dates"] = [dates[i] for i in keep]
           data["rates"] = {code: [arr[i] for i in keep] for code, arr in series.items()}
-          data["updated"] = date
+          data["updated"] = date.isoformat()
+          data["sources"] = src
+          data["source"] = ("European Central Bank reference rates via Frankfurter for the currencies it publishes; "
+                            "other central banks and official sources via Frankfurter; the open fawazahmed0 currency-api (CC0) for the rest")
 
           with open(OUT, "w", encoding="utf-8") as f:
               json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-          missing = sum(1 for arr in data["rates"].values() if arr[-1] is None)
-          print(f"Saved rates for {date}: {len(series) - missing} currencies "
-                f"({missing} not published today). 1 USD = {1 / usd:.2f} INR. "
-                f"{len(data['dates'])} days in the file.")
+          print(f"Saved rates for {date}: {used['ecb']} from the ECB, {used['cb']} from other central banks, "
+                f"{used['api']} from currency-api, {len(series) - len(values)} missing. 1 USD = {1 / usd:.2f} INR.")
           PY
 
       - name: Save it if it changed
