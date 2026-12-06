@@ -30,7 +30,10 @@ jobs:
           Indicators (World Development Indicators):
             SP.POP.TOTL      population
             FP.CPI.TOTL.ZG   consumer price inflation, % a year
-            PA.NUS.PPPC.RF   price level ratio (PPP conversion factor / market exchange rate, US = 1)
+            PA.NUS.GDP.PLI   price level index (GDP); the job falls back to the older code
+                             PA.NUS.PPPC.RF if the World Bank ever stops serving the new one.
+                             Only ratios between countries are used, so the base (US = 1,
+                             US = 100 or world = 100) does not matter.
 
           Safety rules:
           - If anything looks wrong, the old file is kept and the run fails, so GitHub shows a red mark.
@@ -55,8 +58,12 @@ jobs:
               sys.exit(1)
 
 
-          def fetch(indicator):
-              """Return {iso3: {year: value}} for every economy the World Bank lists."""
+          PRICE_LEVEL_CODES = ["PA.NUS.GDP.PLI", "PA.NUS.PPPC.RF"]
+
+
+          def fetch(indicator, optional=False):
+              """Return {iso3: {year: value}} for every economy the World Bank lists.
+              With optional=True, return None if the World Bank says the indicator doesn't exist."""
               out, page, pages = {}, 1, 1
               while page <= pages:
                   url = (f"https://api.worldbank.org/v2/country/all/indicator/{indicator}"
@@ -73,6 +80,9 @@ jobs:
                           time.sleep(10 * (attempt + 1))
                   else:
                       fail(f"Could not reach the World Bank for {indicator} ({last}). Old file kept.")
+                  if optional and isinstance(body, list) and body and isinstance(body[0], dict) and "message" in body[0]:
+                      print(f"The World Bank does not serve {indicator}: {body[0]['message']}")
+                      return None
                   if not isinstance(body, list) or len(body) < 2 or not isinstance(body[1], list):
                       fail(f"The World Bank sent an unexpected reply for {indicator}: {str(body)[:300]}. Old file kept.")
                   pages = int(body[0].get("pages") or 1)
@@ -90,7 +100,16 @@ jobs:
           by_iso3 = {c["iso3"]: cc for cc, c in countries.items() if c.get("iso3")}
           meta = doc.setdefault("worldBank", {})
 
-          pop, infl, plr = fetch("SP.POP.TOTL"), fetch("FP.CPI.TOTL.ZG"), fetch("PA.NUS.PPPC.RF")
+          pop, infl = fetch("SP.POP.TOTL"), fetch("FP.CPI.TOTL.ZG")
+          plr, pl_code = None, None
+          for code in PRICE_LEVEL_CODES:
+              plr = fetch(code, optional=True)
+              if plr:
+                  pl_code = code
+                  break
+          if not plr:
+              fail("The World Bank serves none of the price-level codes " + ", ".join(PRICE_LEVEL_CODES)
+                   + ". Old file kept. The World Bank may have renamed it again; the job needs a new code.")
           mine = lambda d: {by_iso3[k]: v for k, v in d.items() if k in by_iso3}
           pop, infl, plr = mine(pop), mine(infl), mine(plr)
 
@@ -133,8 +152,9 @@ jobs:
               print(f"World Bank price levels are for {year}, older than the saved {old_year}; keeping the saved set.")
           else:
               india, us = plr["IN"].get(year), plr["US"].get(year)
-              if not india or not us or not (0.05 < india < 1.0) or not (0.8 < us < 1.2):
-                  fail(f"Price levels for {year} look wrong (India {india}, US {us}; expected about 0.25 and 1). Old file kept.")
+              if not india or not us or not (0.1 < india / us < 0.6):
+                  fail(f"Price levels for {year} look wrong: India {india}, US {us}. India is usually about a quarter "
+                       "of the US level. Old file kept.")
               before = {cc: c.get("pl") for cc, c in countries.items()}
               for cc, c in countries.items():
                   v = plr.get(cc, {}).get(year)
@@ -147,8 +167,8 @@ jobs:
               meta["priceLevelYear"] = year
 
           meta["checked"] = datetime.date.today().isoformat()
-          meta["note"] = ("Population SP.POP.TOTL, inflation FP.CPI.TOTL.ZG, "
-                          "price level ratio PA.NUS.PPPC.RF (US = 1), World Bank World Development Indicators.")
+          meta["note"] = ("Population SP.POP.TOTL, inflation FP.CPI.TOTL.ZG, price level " + pl_code
+                          + ", World Bank World Development Indicators. Only ratios between countries are used.")
           if changed == 0:
               print("The World Bank has nothing newer than what is saved. No change.")
               sys.exit(0)
