@@ -422,7 +422,7 @@ const bigPool=P.filter(p=>p.pop>=250000||isCapital(p));
 const K=Object.keys(C).filter(cc=>C[cc].n&&C[cc].cur&&C[cc].cur.length).map(cc=>{const c=C[cc];const cap=P.find(p=>p.cc===cc&&isCapital(p));
   return {name:c.n,sub:'',cc,lat:cap?cap.lat:c.ll[0],lng:cap?cap.lng:c.ll[1],pop:c.pop?c.pop[0]:0,kind:'k',key:norm(c.n),alts:(c.alt||[]).map(norm).filter(Boolean)}});
 const ALL=P.concat(K);
-function isCapital(p){const c=C[p.cc];return c&&c.cap&&c.cap.split(', ').some(x=>norm(x)===p.key)}
+function isCapital(p){const c=C[p.cc];if(!c)return false;if(c.capPlace&&norm(c.capPlace)===p.key)return true;return !!(c.cap&&c.cap.split(', ').some(x=>norm(x)===p.key))}
 $('cC').textContent=P.filter(p=>p.kind==='c').length.toLocaleString('en-IN');
 $('cN').textContent=new Set(P.map(p=>p.cc)).size;
 const cname=cc=>(C[cc]&&C[cc].n)||cc;
@@ -508,7 +508,7 @@ function pickAt(e){
   const b=cv.getBoundingClientRect();const ll=proj.invert([e.clientX-b.left,e.clientY-b.top]);if(!ll||isNaN(ll[0]))return;
   if(G.geoDistance(ll,[-rot[0],-rot[1]])>1.5)return;
   let best=null,bs=1e9;
-  for(const p of P){const d=G.geoDistance(ll,[p.lng,p.lat]);if(d>0.03)continue;const s=d-Math.log10((p.pop||1)+10)*0.0025-(p.kind==='d'?0.004:0);if(s<bs){bs=s;best=p}}
+  for(const p of P){const d=G.geoDistance(ll,[p.lng,p.lat]);if(d>0.03)continue;const s=d-Math.log10((p.pop||1)+10)*0.0025;if(s<bs){bs=s;best=p}}
   if(best)choose(best,'globe');else say('Nothing on the list right there. Try a spot nearer a town.');
 }
 new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(box);
@@ -623,7 +623,7 @@ function setSaveBtn(){const on=sel&&pp.saved.includes(pkey(sel));$('save').textC
 let seq=0;
 function choose(p,how){
   sel=p;const my=++seq;flyTo(viewFor(p));pulse=0;tick=0;
-  say((how==='surprise'?'Surprise: ':'')+p.name+', '+(p.kind==='d'?'India':cname(p.cc)));
+  say((how==='surprise'?'Surprise: ':'')+p.name+', '+cname(p.cc));
   const k=pkey(p);let s=pp.stamps.find(x=>x.k===k),fresh=!s;
   const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase();
   if(!s){const before=xpOf(pp.stamps);s={k,name:p.name,cc:p.cc,kind:p.kind,state:'',no:pp.stamps.length+1,date:today};pp.stamps.push(s);persist();
@@ -644,13 +644,7 @@ function choose(p,how){
 /* ---------- facts ---------- */
 function renderFacts(p){
   const c=C[p.cc]||{};const rows=[];
-  if(p.kind==='d'){
-    $('factsTitle').textContent='District snapshot';
-    const parts=p.sub.split(' · ');
-    rows.push(['State / UT',parts[2]||'—'],['Headquarters',(parts[1]||'').replace(/^HQ /,'')||'—']);
-    rows.push(['District population',p.pop?p.pop.toLocaleString('en-IN')+' (estimate, Wikipedia list)':'Not available']);
-    rows.push(['Country','India']);
-  }else{
+  {
     $('factsTitle').textContent='Country snapshot';
     rows.push(['Country',(c.flag||'')+' '+(c.n||p.cc)],['Capital',c.cap||'Not listed'],['Region',c.reg||'Not listed'],
       ['Population',c.pop?fmtPop(c.pop[0])+' ('+c.pop[1]+')':'Not available'],
@@ -663,25 +657,22 @@ function renderFacts(p){
 function fmtPop(n){return n>=1e7?(n/1e7).toFixed(n>=1e9?0:1)+' crore':n>=1e5?(n/1e5).toFixed(1)+' lakh':n.toLocaleString('en-IN')}
 
 /* ---------- money (everything against HOME) ---------- */
-let liveFx=null,liveFxDate=null,fxTried=false;
 const todayUTC=()=>new Date().toISOString().slice(0,10);
-async function getFx(){} // all rates come from this site's own daily file, so every visitor sees the same official figures
 const perINR=(code,i)=>{code=code.toLowerCase();if(code==='inr')return 1;const h=DATA.fxh[code];return h?h[i]:null};
-const livePerINR=code=>{code=code.toLowerCase();if(code==='inr')return 1;return liveFx&&liveFx[code]};
 // Price of 1 unit of `code` in home currency, month by month: [{d,v}]
 function fxSeries(code){
   const H=homeCur()[0];if(!DATA.fxh[code.toLowerCase()]&&code!=='INR')return null;
   const s=[];DATA.fxDates.forEach((d,i)=>{const a=perINR(H,i),b=perINR(code,i);if(a&&b)s.push({d,v:a/b})});
-  const la=livePerINR(H),lb=livePerINR(code);
-  if(la&&lb&&s.length&&liveFxDate>s[s.length-1].d)s.push({d:liveFxDate,v:la/lb,live:true});
   return s;
 }
 const LOC=()=>HOME==='IN'?'en-IN':'en-US';
 function pickUnit(v){let u=1;while(v*u<1&&u<1e6)u*=10;return u}
 function num(v,max2){return v>=100&&!max2?Math.round(v).toLocaleString(LOC()):v>=1?v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2}):v.toLocaleString(LOC(),{maximumSignificantDigits:3})}
 function hm(v){const c=homeCur();const sym=c[2]&&c[2].length<=3?c[2]:c[0]+' ';return sym+num(v)}
+const dec2=v=>v.toLocaleString(LOC(),{minimumFractionDigits:2,maximumFractionDigits:2});
+function hr(v){const c=homeCur();const sym=c[2]&&c[2].length<=3?c[2]:c[0]+' ';return sym+dec2(v)} // exchange rates: always 2 decimals
 function fmtCur(v){return v>=100?Math.round(v).toLocaleString(LOC()):v>=1?v.toLocaleString(LOC(),{maximumFractionDigits:2}):v.toLocaleString(LOC(),{maximumSignificantDigits:3})}
-function homeBase(){const H=homeCur()[0];const r=perINR(H,DATA.fxDates.length-1)||1;return Math.pow(10,Math.round(Math.log10(5000*r)))}
+function homeBase(){const H=homeCur()[0];let r=null;for(let i=DATA.fxDates.length-1;i>=0&&!r;i--)r=perINR(H,i);r=r||1;return Math.pow(10,Math.round(Math.log10(5000*r)))}
 const fmtD=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 function nearest(s,days){const t=new Date(s[s.length-1].d).getTime()-days*864e5;let b=null,bd=1e15;for(const x of s.slice(0,-1)){const dd=Math.abs(new Date(x.d).getTime()-t);if(dd<bd){bd=dd;b=x}}return bd<20*864e5?b:null}
 function chip(label,from,to,code){
@@ -698,12 +689,12 @@ function chart(s,unit,code){
   const line=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   const area=line+` L${pts[pts.length-1][0].toFixed(1)} ${H-B} L${pts[0][0].toFixed(1)} ${H-B} Z`;
   const mxI=vs.indexOf(Math.max(...vs)),mnI=vs.indexOf(Math.min(...vs)),last=pts[pts.length-1];
-  const lab=(i,above)=>{const p=pts[i];const anchor=p[0]<60?'start':p[0]>W-60?'end':'middle';return `<text x="${p[0].toFixed(1)}" y="${(above?p[1]-7:p[1]+15).toFixed(1)}" text-anchor="${anchor}" class="cl">${hm(vs[i])}</text>`};
+  const lab=(i,above)=>{const p=pts[i];const anchor=p[0]<60?'start':p[0]>W-60?'end':'middle';return `<text x="${p[0].toFixed(1)}" y="${(above?p[1]-7:p[1]+15).toFixed(1)}" text-anchor="${anchor}" class="cl">${hr(vs[i])}</text>`};
   return `<svg class="fxchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price of ${unit} ${esc(code)} in ${esc(homeCur()[0])} from ${fmtD(s[0].d)} to ${fmtD(s[s.length-1].d)}">
     <defs><linearGradient id="fxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E50914" stop-opacity=".28"/><stop offset="1" stop-color="#E50914" stop-opacity="0"/></linearGradient></defs>
     <line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="#2a2a2a"/>
     <path d="${area}" fill="url(#fxg)"/><path d="${line}" fill="none" stroke="#E50914" stroke-width="2" stroke-linejoin="round"/>
-    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" fill="transparent"><title>${fmtD(s[i].d)}: ${unit>1?unit.toLocaleString(LOC())+' ':'1 '}${esc(code)} = ${hm(vs[i])}</title></circle>`).join('')}
+    ${pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" fill="transparent"><title>${fmtD(s[i].d)}: ${unit>1?unit.toLocaleString(LOC())+' ':'1 '}${esc(code)} = ${hr(vs[i])}</title></circle>`).join('')}
     <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="4" fill="#E50914" stroke="#fff" stroke-width="1.5"/>
     ${lab(mxI,true)}${mnI!==mxI?lab(mnI,false):''}
     <text x="${L}" y="${H-6}" class="cd">${fmtD(s[0].d)}</text><text x="${W-R}" y="${H-6}" text-anchor="end" class="cd">${fmtD(s[s.length-1].d)}</text>
@@ -717,7 +708,7 @@ function asOf(d){const lw=lastWorkday();const fresh=d>=lw;const late=fresh?0:wor
   return `<div class="asof ${fresh?'live':''}"><i></i>Rate as of <b>${fmtDW(d)}</b><span>${tag}</span></div>`}
 const SRC={ecb:'European Central Bank reference rate, set at 14:15 CET on working days',cb:'central bank or other official reference rate',api:'open currency-api rate'};
 function srcText(code){const H=homeCur()[0];const a=DATA.fxSrc[code.toLowerCase()],b=H==='INR'?null:DATA.fxSrc[H.toLowerCase()];
-  if(!a)return 'Reference rate';if(!b||a===b)return 'Source: '+SRC[a];return 'Sources: '+code+' '+SRC[a]+'; '+H+' '+SRC[b]}
+  const lab=k=>SRC[k]||'reference rate';if(!a)return 'Reference rate';if(!b||a===b)return 'Source: '+lab(a);return 'Sources: '+code+' '+lab(a)+'; '+H+' '+lab(b)}
 function fxPanel(c,cur){
   const s=fxSeries(cur[0]);const hc=homeCur();
   if(!s||s.length<2)return `<div class="card tile" style="grid-column:1/-1"><div class="k">FX · ${esc(cur[1]||cur[0])}</div><p>No exchange rate between ${esc(hc[1])} and ${esc(cur[1]||cur[0])} is available in our source, so this isn't shown.</p></div>`;
@@ -725,7 +716,7 @@ function fxPanel(c,cur){
   return `<div class="card tile fx" style="grid-column:1/-1">
     ${asOf(now.d)}
     <div class="fxtop"><div><div class="k">FX · ${esc(hc[1])} vs ${esc(name)} (${esc(hc[0])}/${esc(code)})</div>
-      <div class="big">${unit>1?unit.toLocaleString(LOC())+' ':'1 '}${esc(code)} = ${hm(now.v*unit)}</div>
+      <div class="big">${unit>1?unit.toLocaleString(LOC())+' ':'1 '}${esc(code)} = ${hr(now.v*unit)}</div>
       <p>${hm(base)} gets you about <b style="color:var(--text)">${fmtCur(base/now.v)} ${esc(code)}</b>.</p></div>
       <div class="conv" aria-label="Currency converter">
         <label><span>${esc(hc[0])}</span><input id="cvIn" inputmode="decimal" aria-label="Amount in ${esc(hc[1])}"></label>
@@ -740,7 +731,7 @@ function fxPanel(c,cur){
 function wireConverter(code){
   const a=$('cvIn'),b=$('cvOut');if(!a||!b)return;const s=fxSeries(code);const rate=1/s[s.length-1].v; // dest units per home unit
   const n=x=>parseFloat(String(x).replace(/[^0-9.]/g,''));
-  const show=v=>isFinite(v)?(v>=100?Math.round(v).toLocaleString(LOC()):v.toLocaleString(LOC(),{maximumFractionDigits:2})):'';
+  const show=v=>isFinite(v)?dec2(v):'';
   a.oninput=()=>{b.value=show(n(a.value)*rate)};b.oninput=()=>{a.value=show(n(b.value)/rate)};
   a.onblur=()=>{const v=n(a.value);if(isFinite(v))a.value=show(v)};b.onblur=()=>{const v=n(b.value);if(isFinite(v))b.value=show(v)};
   a.value=show(homeBase()*10);a.oninput();
@@ -748,7 +739,6 @@ function wireConverter(code){
 async function renderMoney(p,my){
   const m=$('money');const c=C[p.cc]||{};const h=C[HOME];
   m.innerHTML='<div class="card tile"><div class="k">Loading money figures…</div></div>';
-  await getFx();
   if(my!==seq)return;
   const tiles=[];const cur=mainCur(p.cc);
   $('moneyNote').textContent='';
