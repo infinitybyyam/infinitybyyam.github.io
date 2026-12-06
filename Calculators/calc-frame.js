@@ -19,6 +19,7 @@
               '<button class="item" id="yam-nonaff-btn" type="button" aria-expanded="false" aria-controls="yam-nonaff-sub">Non-affiliated <span class="caret">▸</span></button>' +
               '<ul class="nav-sub" id="yam-nonaff-sub">' +
                 '<li><a href="' + SITE + 'Products/credit_card_finder.html">Credit Card Finder</a></li>' +
+                '<li><a href="' + SITE + 'Products/fx_finder.html">FX Rate Finder</a></li>' +
               '</ul>' +
             '</li>' +
             '<li><span class="item dim" aria-disabled="true">Affiliated</span></li>' +
