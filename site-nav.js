@@ -2,7 +2,7 @@
    Loaded by every page except the Learning chapter pages (those keep their own
    "Back to Learning" header from Learning/frame.js). Put it as the first thing
    inside <body>: it adds the header at the top of the page, with its own styles.
-   Header: logo, Home, Learning, Tools (Calculators, Credit Card Finder, FX Finder), Contact.
+   Header: logo, Home, Learning, Tools (Calculators, Credit Card Finder, FX Rate Finder), Contact.
    Change the header here and every page that loads this file follows. */
 (function () {
   if (document.getElementById('yam-nav')) return;
@@ -11,7 +11,7 @@
   var TOOLS = [
     ['Calculators', SITE + 'Tools/Calculators/'],
     ['Credit Card Finder', SITE + 'Tools/credit_card_finder.html'],
-    ['FX Finder', SITE + 'Tools/fx_finder.html']
+    ['FX Rate Finder', SITE + 'Tools/fx_finder.html']
   ];
 
   var css =
