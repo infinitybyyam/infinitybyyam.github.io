@@ -1,0 +1,145 @@
+name: Update FX rates
+
+# Saves today's exchange rates for FX Finder (Products/fx_finder.html) once a day,
+# adding one new point to Products/fx_data/fx.json. Rates come from the free, open
+# currency-api (CC0), as units of each currency per 1 Indian rupee.
+# If nothing new has been published, nothing is committed. If the download fails or
+# the numbers look wrong, the old file is kept and this run shows a red mark with a
+# plain-language reason (GitHub also emails you). Older rates never replace newer ones.
+
+on:
+  schedule:
+    - cron: "23 4 * * *"   # every day at 04:23 UTC (09:53 India time)
+  workflow_dispatch:        # adds a "Run workflow" button to run it by hand
+    inputs:
+      allow_big_move:
+        description: "Tick only after checking the news: accept a move of more than 15% in the dollar"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the site files
+        uses: actions/checkout@v4
+
+      - name: Get today's exchange rates
+        env:
+          ALLOW_BIG_MOVE: ${{ inputs.allow_big_move }}
+        run: |
+          python3 - <<'PY'
+          """Add today's rupee exchange rates to Products/fx_data/fx.json.
+
+          Safety rules:
+          - If anything looks wrong, the old file is kept and the run fails, so GitHub shows a red mark.
+          - Older rates never replace newer ones; a date already saved is never saved twice.
+          - Only currencies already in the file are tracked, so no crypto or metals creep in.
+          - Days older than about 2 months are thinned to one a month, so the file stays small.
+          """
+          import datetime
+          import json
+          import os
+          import sys
+          import urllib.request
+
+          OUT = "Products/fx_data/fx.json"
+          SOURCES = [
+              "https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.min.json",
+              "https://latest.currency-api.pages.dev/v1/currencies/inr.min.json",
+          ]
+          UA = "InfinityByYam-FXFinder/1.0 (+https://infinitybyyam.github.io/Products/fx_finder.html)"
+          KEEP_DAILY_DAYS = 60
+
+
+          def fail(msg):
+              print("::error::" + msg)
+              sys.exit(1)
+
+
+          def get(url):
+              req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode("utf-8"))
+
+
+          latest, problems = None, []
+          for url in SOURCES:
+              try:
+                  j = get(url)
+                  if isinstance(j, dict) and isinstance(j.get("inr"), dict) and j.get("date"):
+                      latest = j
+                      break
+                  problems.append(url + ": unexpected reply")
+              except Exception as e:  # network error, bad JSON
+                  problems.append(url + ": " + str(e))
+          if latest is None:
+              fail("Could not get today's rates from either source, so the old file is kept. " + " | ".join(problems))
+
+          date, rates = latest["date"], latest["inr"]
+          try:
+              day = datetime.date.fromisoformat(date)
+          except ValueError:
+              fail("The source gave a date that isn't a date: " + repr(date))
+          if day > datetime.datetime.now(datetime.timezone.utc).date() + datetime.timedelta(days=1):
+              fail("The source says its rates are from " + date + ", which is in the future. Old file kept.")
+          numbers = {k: v for k, v in rates.items() if isinstance(v, (int, float)) and v > 0}
+          if len(numbers) < 120:
+              fail(f"Only {len(numbers)} currencies came back (expected 150 or so). Old file kept.")
+          usd = numbers.get("usd")
+          if not usd or not (0.004 < usd < 0.05):
+              fail(f"The rupee-to-dollar rate looks wrong ({usd} dollars per rupee). Old file kept.")
+
+          with open(OUT, encoding="utf-8") as f:
+              data = json.load(f)
+          dates, series = data["dates"], data["rates"]
+          if date <= dates[-1]:
+              print(f"No new rates yet: the newest saved day is {dates[-1]} and the source still says {date}.")
+              sys.exit(0)
+
+          prev_usd = next((v for v in reversed(series.get("usd", [])) if v), None)
+          if prev_usd and abs(usd / prev_usd - 1) > 0.15 and os.environ.get("ALLOW_BIG_MOVE") != "true":
+              fail(f"The dollar moved {abs(usd / prev_usd - 1):.0%} against the rupee since {dates[-1]}. "
+                   "That is too big to trust without a look, so the old file is kept. "
+                   "If it is real, open Actions > Update FX rates > Run workflow and tick the box to accept it.")
+
+          for code, arr in series.items():
+              v = numbers.get(code)
+              arr.append(float(f"{v:.6g}") if v else None)
+          dates.append(date)
+
+          # Thin old days to the first saved day of each month
+          cutoff = (day - datetime.timedelta(days=KEEP_DAILY_DAYS)).isoformat()
+          keep, seen_months = [], set()
+          for i, d in enumerate(dates):
+              if d >= cutoff:
+                  keep.append(i)
+              elif d[:7] not in seen_months:
+                  seen_months.add(d[:7])
+                  keep.append(i)
+          data["dates"] = [dates[i] for i in keep]
+          data["rates"] = {code: [arr[i] for i in keep] for code, arr in series.items()}
+          data["updated"] = date
+
+          with open(OUT, "w", encoding="utf-8") as f:
+              json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+          missing = sum(1 for arr in data["rates"].values() if arr[-1] is None)
+          print(f"Saved rates for {date}: {len(series) - missing} currencies "
+                f"({missing} not published today). 1 USD = {1 / usd:.2f} INR. "
+                f"{len(data['dates'])} days in the file.")
+          PY
+
+      - name: Save it if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add Products/fx_data/fx.json
+          if git diff --cached --quiet; then
+            echo "No change today."
+          else
+            git commit -m "Update FX rates for FX Finder"
+            git push
+          fi
