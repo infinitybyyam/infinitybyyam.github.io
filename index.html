@@ -3,25 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Infinity by Yam</title>
-<meta name="description" content="Interactive finance lessons and money calculators. Change the numbers yourself and watch the answer move.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Infinity by Yam">
-<meta property="og:title" content="Infinity by Yam">
-<meta property="og:description" content="Interactive finance lessons and money calculators. Change the numbers yourself and watch the answer move.">
-<meta property="og:url" content="https://infinitybyyam.github.io/">
-<meta property="og:image" content="https://infinitybyyam.github.io/nav-mark.png">
-<meta property="og:image:width" content="1600">
-<meta property="og:image:height" content="724">
-<meta property="og:image:alt" content="Infinity by Yam logo">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Infinity by Yam">
-<meta name="twitter:description" content="Interactive finance lessons and money calculators. Change the numbers yourself and watch the answer move.">
-<meta name="twitter:image" content="https://infinitybyyam.github.io/nav-mark.png">
-<link rel="canonical" href="https://infinitybyyam.github.io/">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-<link rel="apple-touch-icon" sizes="180x180" href="favicon-180.png">
+<title>Learning by Yam &middot; Infinity by Yam</title>
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="../favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../favicon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -40,9 +25,7 @@
     color-scheme: dark;
   }
 
-  /* Anchor jumps stop just below the fixed header. The script at the end of
-     the page measures the real header height and updates --nav-h. */
-  html { --nav-h: 106px; scroll-behavior: smooth; scroll-padding-top: calc(var(--nav-h) + 16px); }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
 
   body {
     background: var(--black);
@@ -51,9 +34,41 @@
     font-size: 16px;
     line-height: 1.6;
     overflow-x: hidden;
+    position: relative;
   }
 
-  a { -webkit-tap-highlight-color: transparent; }
+  /* ── RED ATMOSPHERE (same grid and glow values as the landing page) ── */
+  body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 620px;
+    background-image:
+      linear-gradient(rgba(229,9,20,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(229,9,20,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 40%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: absolute;
+    top: 4rem;
+    right: 5%;
+    width: min(450px, 80vw);
+    height: 450px;
+    background: radial-gradient(circle, rgba(229,9,20,0.15) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-wrap, .contact-section, footer { position: relative; z-index: 1; }
+
+  a { -webkit-tap-highlight-color: transparent; text-decoration: none; }
   a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
 
   /* ── NAV ── */
@@ -98,227 +113,150 @@
 
   .nav-links a:hover, .nav-links a:focus-visible { color: var(--text); }
 
-  /* ── PRODUCTS MENU (header only) ── */
-  .nav-links > li { position: relative; }
-
-  .nav-drop-btn {
-    background: none;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    color: var(--muted);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 500;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    line-height: inherit;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    transition: color 0.2s ease;
+  /* ── MAIN CONTENT WRAPPER ── */
+  .page-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 9rem 6% 6rem;
   }
 
-  .nav-drop-btn:hover, .nav-drop-btn[aria-expanded="true"] { color: var(--text); }
-  .nav-drop-btn .caret { font-size: 0.6rem; transition: transform 0.2s ease; }
-  .nav-drop-btn[aria-expanded="true"] .caret { transform: rotate(180deg); }
+  /* ── HUB HEADER / SEARCH BAR ── */
+  .hub-header {
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+  }
 
-  .nav-menu {
-    display: none;
-    position: absolute;
-    top: calc(100% + 1.1rem);
-    right: 0;
-    min-width: 230px;
-    list-style: none;
+  /* Small red label above the search bar, same style as "Basics" on the topic pages */
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #FF5A62;
+    margin-bottom: 1rem;
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
     background: var(--surface);
     border: 1px solid rgba(255,255,255,0.08);
-    border-top: 2px solid var(--red);
-    border-radius: 4px;
-    padding: 0.4rem 0;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
   }
 
-  .nav-menu.open { display: block; }
+  .search-input {
+    flex: 1;
+    min-width: 240px;
+    background: var(--black);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--text);
+    padding: 0.75rem 1rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    border-radius: 4px;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
 
-  .nav-menu .item {
+  .search-input:focus { border-color: var(--red); }
+  .search-input::placeholder { color: var(--faint); }
+  .search-input:disabled { cursor: not-allowed; opacity: 0.6; }
+
+  .filter-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+  .f-chip {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    background: var(--black);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted);
+    padding: 0.7rem 1rem;
+    border-radius: 4px;
+  }
+
+  .f-chip.active { border-color: var(--red); color: #fff; background: rgba(229,9,20,0.12); }
+  .f-chip:disabled { cursor: not-allowed; }
+
+  /* ── TOPIC SECTIONS & CARDS ── */
+  .module-section { margin-bottom: 3.5rem; }
+
+  .module-heading {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.4rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
     display: flex;
-    justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    width: 100%;
-    padding: 0.75rem 1.1rem;
-    background: none;
-    border: none;
-    text-align: left;
-    color: var(--muted);
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    cursor: pointer;
-    transition: color 0.2s ease;
   }
 
-  .nav-menu button.item:hover, .nav-menu button.item[aria-expanded="true"] { color: var(--text); }
-  .nav-menu button.item .caret { font-size: 0.6rem; color: var(--red); transition: transform 0.2s ease; }
-  .nav-menu button.item[aria-expanded="true"] .caret { transform: rotate(90deg); }
+  .module-heading::after { content: ""; flex: 1; height: 1px; background: rgba(255,255,255,0.06); }
 
-  /* Affiliated: shown, dimmed, not clickable */
-  .nav-menu .item.dim { color: var(--faint); opacity: 0.45; cursor: not-allowed; }
-
-  .nav-sub {
-    display: none;
-    list-style: none;
-    margin: 0 1.1rem 0.4rem;
-    border-left: 2px solid var(--red);
-  }
-
-  .nav-sub.open { display: block; }
-
-  .nav-sub a {
-    display: block;
-    padding: 0.55rem 0.9rem;
-    font-size: 0.75rem;
-  }
-
-  /* ── HERO ── */
-  .hero {
-    min-height: 92vh;
-    position: relative;
-    display: flex;
-    align-items: center;
-    padding: 8rem 6% 5rem;
-    overflow: hidden;
-  }
-
-  .hero-grid {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(229,9,20,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(229,9,20,0.04) 1px, transparent 1px);
-    background-size: 50px 50px;
-    z-index: 0;
-  }
-
-  .hero-accent {
-    position: absolute;
-    top: 10%;
-    right: 5%;
-    width: 450px;
-    height: 450px;
-    background: radial-gradient(circle, rgba(229,9,20,0.15) 0%, transparent 70%);
-    z-index: 0;
-    filter: blur(40px);
-  }
-
-  .hero-content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-  }
-
-  .unified-text {
-    font-family: 'DM Sans', sans-serif;
-    font-style: normal;
-    font-weight: 400;
-    font-size: 0.95rem;
-    line-height: 1.8;
-    color: var(--muted);
-    text-align: left;
-  }
-
-  .hero-stack {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(3rem, 7.5vw, 6rem);
-    line-height: 0.92;
-    letter-spacing: 1.5px;
-    margin-bottom: 2.5rem;
-  }
-
-  .hero-stack .line { display: block; }
-  .hero-stack .accent { color: var(--red); }
-
-  .hero-btns { display: flex; flex-wrap: wrap; gap: 1rem; }
-
-  .btn-primary, .btn-outline {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.9rem 2.2rem;
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 600;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    text-decoration: none;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-  }
-
-  .btn-primary {
-    background: var(--red);
-    color: #fff;
-    border: none;
-    box-shadow: 0 4px 20px rgba(229,9,20,0.3);
-  }
-  .btn-primary:hover { background: var(--red-dark); transform: translateY(-2px); box-shadow: 0 6px 25px rgba(229,9,20,0.4); }
-
-  .btn-outline {
-    background: transparent;
-    color: #fff;
-    border: 1.5px solid rgba(255,255,255,0.2);
-  }
-  .btn-outline:hover { border-color: #fff; background: rgba(255,255,255,0.05); transform: translateY(-2px); }
-
-  /* ── SECTION LABEL ── */
-  .section-label {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1.3rem;
-    letter-spacing: 3px;
-    color: var(--muted);
-    margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    text-transform: uppercase;
-  }
-
-  .section-label::before {
-    content: '';
-    display: block;
-    width: 3px;
-    height: 1rem;
-    background: var(--red);
-    flex-shrink: 0;
-  }
-
-  /* ── LEARNING BY YAM ── */
-  .learning-section { padding: 6rem 6%; border-top: 1px solid rgba(255,255,255,0.06); }
-
-  .learning-grid {
+  .topic-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2.5rem;
-    align-items: stretch;
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    gap: 1.5rem;
   }
 
-  .status-card {
+  .topic-card {
     background: var(--surface);
     border: 1px solid rgba(255,255,255,0.08);
-    border-left: 3px solid var(--red);
-    padding: clamp(2rem, 3vw, 2.5rem);
+    padding: clamp(1.5rem, 4vw, 2rem);
     border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    height: 100%;
+    color: inherit;
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
   }
 
-  .status-badge {
+  .topic-card:hover, .topic-card:focus-visible {
+    border-color: var(--red);
+    background: var(--surface2);
+    transform: translateY(-2px);
+  }
+
+  .card-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 1px;
+    margin-bottom: 0.75rem;
+    color: #fff;
+    line-height: 1.1;
+  }
+
+  .card-desc { font-size: 0.95rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.5rem; }
+
+  .card-footer {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 1rem;
+    font-size: 0.8rem;
+  }
+
+  .card-link-text { color: var(--text); font-weight: 600; transition: color 0.2s; }
+
+  /* ── COMING SOON ── */
+  .coming-soon {
+    text-align: center;
+    background: var(--surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    padding: clamp(3rem, 8vw, 6rem) 1.5rem;
+  }
+
+  .coming-soon-badge {
     display: inline-block;
     border: 1px solid rgba(229,9,20,0.4);
     background: rgba(229,9,20,0.1);
@@ -330,236 +268,19 @@
     padding: 0.35rem 0.85rem;
     margin-bottom: 1.25rem;
     border-radius: 2px;
-    width: fit-content;
   }
 
-  .status-card h3 {
+  .coming-soon-title {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(1.6rem, 2.5vw, 2.2rem);
-    line-height: 1.05;
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
     letter-spacing: 1px;
-    margin-bottom: 1rem;
     color: #fff;
   }
+  .topic-card:hover .card-link-text, .topic-card:focus-visible .card-link-text { color: var(--red); }
 
-  .learning-heading {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: clamp(2.2rem, 4vw, 3.5rem);
-    line-height: 1.02;
-    letter-spacing: 1px;
-    margin-bottom: 1rem;
-    color: #fff;
-  }
-
-  .learning-intro {
-    font-size: 1.05rem;
-    color: var(--muted);
-    line-height: 1.8;
-    max-width: 700px;
-    margin-bottom: 3.5rem;
-  }
-
-  .learning-points {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .learning-points li {
-    display: flex;
-    gap: 1.2rem;
-    align-items: flex-start;
-  }
-
-  .pt-num {
-    flex-shrink: 0;
-    background: var(--surface3);
-    color: var(--text);
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 0.85rem;
-    letter-spacing: 1px;
-    padding: 0.3rem 0.6rem;
-    border-radius: 4px;
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-
-  .learning-points li div {
-    font-size: 0.95rem;
-    color: var(--muted);
-    line-height: 1.6;
-  }
-
-  .learning-points strong { color: #fff; font-weight: 600; }
-
-  /* ── SANDBOX ── */
-  .sandbox-card {
-    background: var(--surface);
-    border: 1px solid rgba(255,255,255,0.08);
-    padding: clamp(2rem, 3vw, 2.5rem);
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 1rem;
-    border-radius: 6px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    height: 100%;
-  }
-
-  .sandbox-eyebrow {
-    display: inline-block;
-    font-size: 0.65rem;
-    font-weight: 700;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--red);
-    background: rgba(229,9,20,0.08);
-    border: 1px solid rgba(229,9,20,0.3);
-    padding: 0.25rem 0.6rem;
-    margin-bottom: 0.5rem;
-    border-radius: 2px;
-    width: fit-content;
-  }
-
-  .sandbox-card h3 {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 1.5rem;
-    line-height: 1.1;
-    letter-spacing: 1px;
-    color: #fff;
-    margin-bottom: 0.2rem;
-  }
-
-  .sandbox-control label {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-    margin-bottom: 0.4rem;
-  }
-
-  .sandbox-control label .val { color: #fff; font-variant-numeric: tabular-nums; }
-  /* keep the maths symbols r and g lowercase inside the capitalised label */
-  .sandbox-control label .sym { text-transform: none; font-style: italic; font-size: 0.85rem; }
-
-  .sandbox-control input[type="range"] {
-    width: 100%;
-    accent-color: var(--red);
-    cursor: pointer;
-  }
-
-  .sandbox-output {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    padding: 0.8rem 0;
-  }
-
-  .sandbox-output-label {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .sandbox-output-label small {
-    display: block;
-    font-size: 0.65rem;
-    text-transform: none;
-    letter-spacing: 0;
-    margin-top: 0.15rem;
-    color: var(--faint);
-  }
-
-  .sandbox-output-value {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 2rem;
-    color: var(--red);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .sandbox-bars { display: flex; align-items: flex-end; gap: 0.75rem; height: 150px; padding-top: 1.3rem; }
-
-  .bar-col {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-end;
-    height: 100%;
-    gap: 0.4rem;
-  }
-
-  .bar {
-    width: 100%;
-    background: var(--surface3);
-    min-height: 4px;
-    border-radius: 2px 2px 0 0;
-    transition: height 0.2s ease, background 0.2s ease;
-  }
-
-  .bar-track { position: relative; flex: 1; width: 100%; min-height: 0; }
-  .bar-track .bar { position: absolute; left: 0; right: 0; bottom: 0; }
-
-  .bar-col.current .bar { background: var(--red); box-shadow: 0 0 12px rgba(229,9,20,0.4); }
-  .bar-col > span { font-size: 0.65rem; color: var(--faint); letter-spacing: 0.5px; white-space: nowrap; }
-
-  /* rupee value printed just above each bar */
-  .bar-val {
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-bottom: 0.25rem;
-    font-size: 0.68rem;
-    font-weight: 600;
-    font-style: normal;
-    color: var(--muted);
-    white-space: nowrap;
-    font-variant-numeric: tabular-nums;
-  }
-  .bar-col.current .bar-val { color: #fff; }
-  /* a bar taller than the chart's ceiling is drawn full height with a fading top */
-  .bar.capped { background-image: linear-gradient(to bottom, rgba(8,8,8,0.85), transparent 35%); }
-
-  .sandbox-scale { font-size: 0.68rem; color: var(--faint); margin-top: -0.25rem; }
-
-  /* Learning and Calculators side by side: both columns share the same rows
-     (heading, intro, card text, card list) so the two panels match in size
-     and their numbered lists start on the same line. */
-  .brand-grid { grid-template-rows: auto auto auto 1fr; row-gap: 0; }
-  .brand-col { display: grid; grid-row: span 4; grid-template-rows: subgrid; min-width: 0; }
-  .brand-col .learning-intro { margin-bottom: 2rem; }
-  .brand-col .status-card {
-    grid-row: span 2;
-    display: grid;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-    justify-content: normal;
-    row-gap: 1.5rem;
-    height: auto;
-  }
-  .brand-col .learning-points { align-self: start; }
-
-  .preview-text { align-self: center; min-width: 0; }
-  .preview-text .learning-intro { margin-bottom: 0; }
-
-  @media (max-width: 900px) {
-    .learning-grid { grid-template-columns: 1fr; }
-    .brand-grid { grid-template-rows: none; row-gap: 2.5rem; }
-    .brand-col { display: flex; flex-direction: column; grid-row: auto; }
-    .brand-col .status-card { display: flex; flex-direction: column; justify-content: flex-start; }
-  }
-
-  /* ── CONTACT ── */
+  /* ── CONTACT SECTION ── */
   .contact-section {
-    padding: 7rem 6%;
+    padding: 6rem 6%;
     text-align: center;
     position: relative;
     overflow: hidden;
@@ -571,7 +292,7 @@
     position: absolute;
     top: 50%; left: 50%;
     transform: translate(-50%, -50%);
-    width: 500px;
+    width: min(500px, 90vw);
     height: 300px;
     background: radial-gradient(ellipse, rgba(229,9,20,0.1) 0%, transparent 70%);
     pointer-events: none;
@@ -638,254 +359,111 @@
     color: var(--text);
     letter-spacing: 2px;
   }
-  .footer-logo span { color: var(--red); }
+
+  .footer-logo-infinity { color: var(--text); }
+  .footer-logo-byyam { color: var(--red); }
 
   .footer-copy {
     font-size: 0.8rem;
     color: var(--faint);
   }
 
-  /* ── RESPONSIVE ── */
   @media (max-width: 768px) {
-    /* Header matches the Learning page: logo centred, links centred under it */
+    /* Stack logo and links vertically on mobile so they aren't cramped */
     nav {
       flex-direction: column;
       gap: 0.75rem;
       padding: 1rem 5%;
     }
-
-    .nav-logo-img { height: 48px; }
+    
+    .nav-logo-img { 
+      height: 48px; /* Slightly smaller logo for mobile */
+    }
 
     .nav-links {
       gap: 1.25rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      row-gap: 0.3rem;
     }
 
     .nav-links a {
-      white-space: nowrap;
       font-size: 0.72rem;
       letter-spacing: 0.8px;
     }
 
-    /* Products menu on phones: a full-width panel just under the header */
-    .nav-drop-btn { font-size: 0.72rem; letter-spacing: 0.8px; white-space: nowrap; }
-    .nav-links > li { position: static; }
-    .nav-menu { top: 100%; left: 5%; right: 5%; min-width: 0; }
-    .nav-menu .item, .nav-sub a { padding-top: 0.85rem; padding-bottom: 0.85rem; }
-
-    /* One side margin (5%) for every block, so all left edges line up */
-    .learning-section, footer { padding-left: 5%; padding-right: 5%; }
-
-    /* Hero: starts just below the header and is only as tall as its content */
+    /* Reduce excessive vertical spacing on phone screens */
     .hero {
-      min-height: 0;
-      padding: calc(var(--nav-h) + 3rem) 5% 3.5rem;
+      padding: 7rem 5% 4rem; /* Cuts down the massive top/bottom gaps */
     }
-    .hero-stack { margin-bottom: 2rem; }
 
-    /* Tighter, even spacing between sections on phones */
-    .learning-section { padding-top: 3.5rem; padding-bottom: 3.5rem; }
-    .contact-section { padding: 3.5rem 5%; }
+    /* The nav stacks on phones and ends about 120px down, so content starts below it */
+    html { scroll-padding-top: 136px; }
 
-    /* Text sized like the Learning page cards */
-    .learning-intro { font-size: 0.95rem; line-height: 1.65; }
-    .brand-col .learning-intro { margin-bottom: 1.5rem; }
-    .unified-text { font-size: 0.92rem; line-height: 1.65; }
-    .status-card h3 { margin-bottom: 0.75rem; }
-    .learning-points { gap: 0.85rem; }
-    .learning-points li { gap: 0.9rem; }
-    .learning-points li div { font-size: 0.9rem; line-height: 1.55; }
-  }
+    .page-wrap {
+      padding: 9.5rem 5% 4rem;
+    }
 
-  @media (max-width: 480px) {
-    /* a little more room for text inside the cards on phones */
-    .status-card, .sandbox-card { padding: 1.5rem 1.25rem; }
-    .sandbox-bars { gap: 0.5rem; }
-
-    /* Hero buttons side by side at equal width */
-    .hero-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
-    .hero-btns a { justify-content: center; padding: 0.9rem 0.75rem; white-space: nowrap; }
+    .contact-section {
+      padding: 4rem 5%;
+    }
   }
 </style>
 </head>
 <body>
 
+<!-- SITE HEADER: comes from one shared file, so every page shows the same header -->
+<script src="https://infinitybyyam.github.io/site-nav.js"></script>
 
-<!-- NAV -->
-<nav>
-  <a href="#" class="nav-logo">
-    <img class="nav-logo-img" src="nav-mark.png" alt="Infinity by Yam">
-  </a>
-  <ul class="nav-links">
-    <li><a href="https://infinitybyyam.github.io/Learning/">Learning</a></li>
-    <li><a href="https://infinitybyyam.github.io/Calculators/">Calculators</a></li>
-    <li>
-      <button class="nav-drop-btn" id="products-btn" type="button" aria-expanded="false" aria-controls="products-menu">Products <span class="caret">▾</span></button>
-      <ul class="nav-menu" id="products-menu">
-        <li>
-          <button class="item" id="nonaff-btn" type="button" aria-expanded="false" aria-controls="nonaff-sub">Non-affiliated <span class="caret">▸</span></button>
-          <ul class="nav-sub" id="nonaff-sub">
-            <li><a href="https://infinitybyyam.github.io/Products/credit_card_finder.html">Credit Card Finder</a></li>
-            <li><a href="https://infinitybyyam.github.io/Products/fx_finder.html">FX Rate Finder</a></li>
-          </ul>
-        </li>
-        <li><span class="item dim" aria-disabled="true">Affiliated</span></li>
-      </ul>
-    </li>
-    <li><a href="#contact">Contact</a></li>
-  </ul>
-</nav>
+<div class="page-wrap">
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-grid"></div>
-  <div class="hero-accent"></div>
-  <div class="hero-content">
-    <h1 class="hero-stack">
-      <span class="line">NOTHING.</span>
-      <span class="line accent">ANYTHING.</span>
-      <span class="line">EVERYTHING.</span>
-    </h1>
-    <div class="hero-btns">
-      <a href="#learning" class="btn-primary">Explore</a>
-      <a href="#contact" class="btn-outline">Get In Touch</a>
+  <!-- HUB HEADER -->
+  <header class="hub-header">
+    <h1 class="eyebrow">Learning</h1>
+    <!-- SEARCH & CHIPS BAR (disabled until topics are published) -->
+    <div class="filter-bar">
+      <input type="text" class="search-input" placeholder="Search topics or keywords..." disabled>
+      <div class="filter-chips">
+        <button class="f-chip active" disabled>All Topics</button>
+        <button class="f-chip" disabled>Basics</button>
+        <button class="f-chip" disabled>Strategic Finance</button>
+        <button class="f-chip" disabled>Valuation</button>
+      </div>
     </div>
-  </div>
-</section>
+  </header>
 
-<!-- LEARNING AND CALCULATORS -->
-<section class="learning-section" id="learning">
-  <div class="section-label">Under this brand</div>
-  <div class="learning-grid brand-grid">
-    <div class="brand-col">
-      <h2 class="learning-heading">
-      <a href="https://infinitybyyam.github.io/Learning/" style="color: inherit; text-decoration: none; transition: color 0.2s ease;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='inherit'">Learning</a>
-    </h2>
-      <p class="learning-intro">An interactive series that teaches finance and valuation concepts by letting you change the numbers yourself and watch the result respond.</p>
-      <div class="status-card">
+  <!-- BASICS -->
+  <section class="module-section" id="basics">
+    <h2 class="module-heading">Basics</h2>
+    <div class="topic-grid">
+
+      <a class="topic-card" href="https://infinitybyyam.github.io/Learning/Basics/what_is_finance.html">
         <div>
-          <div class="status-badge">In Progress</div>
-          <h3>Built from first principles</h3>
-          <p class="unified-text">Finance doesn’t have to live in heavy textbooks or dead formulas. This is a hands-on way to learn finance concepts by playing with the numbers yourself. Instead of memorizing equations, drag sliders, watch how the outputs shift, and actually get a feel for how the math works in practice.</p>
+          <h3 class="card-title">What Is Finance</h3>
+          <p class="card-desc">Meera wants to open her own bakery. Before the doors open, three money questions stand in her way, and together they are what finance is.</p>
         </div>
-        <ol class="learning-points">
-          <li><span class="pt-num">01</span><div><strong>Built From Scratch:</strong> No shortcuts or hand-waving. Every concept is broken down from the ground up so you see where the numbers actually come from.</div></li>
-          <li><span class="pt-num">02</span><div><strong>Move the Sliders:</strong> Tweak variables in real time and watch the models recalculate instantly right in front of you.</div></li>
-          <li><span class="pt-num">03</span><div><strong>See the Impact:</strong> Clear, real-time visuals designed to help finance concepts actually stick.</div></li>
-        </ol>
-      </div>
-    </div>
-    <div class="brand-col" id="calculators">
-      <h2 class="learning-heading">
-      <a href="https://infinitybyyam.github.io/Calculators/" style="color: inherit; text-decoration: none; transition: color 0.2s ease;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='inherit'">Calculators</a>
-    </h2>
-      <p class="learning-intro">Calculators that carry a money decision all the way through, from what you put in to what actually reaches your hand.</p>
-      <div class="status-card">
+        <div class="card-footer">
+          <span class="card-link-text">Read Topic &rarr;</span>
+        </div>
+      </a>
+
+      <a class="topic-card" href="https://infinitybyyam.github.io/Learning/Basics/reading_business_health.html">
         <div>
-          <div class="status-badge">Live</div>
-          <h3>The full picture, not one number</h3>
-          <p class="unified-text">Financial products are often sold on one shiny headline number. These calculators dig deeper, working through each layer behind that number with your own inputs, so you know what you’re actually walking away with.</p>
+          <h3 class="card-title">Reading a Company's Health</h3>
+          <p class="card-desc">Five years in, Meera's bakery has its best year yet, and less cash than before. Her books, and a few simple ratios, show why.</p>
         </div>
-        <ol class="learning-points">
-          <li><span class="pt-num">01</span><div><strong>Your Numbers, Your Reality:</strong> No hidden assumptions. You can tweak every variable to match your situation.</div></li>
-          <li><span class="pt-num">02</span><div><strong>Real-World Value:</strong> The factors that usually get left out are built in, so the final number is closer to what you actually keep.</div></li>
-          <li><span class="pt-num">03</span><div><strong>Ranges, Not Guarantees:</strong> See how much a plan shifts when things don’t go according to a single fixed estimate.</div></li>
-        </ol>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- INTERACTIVE PREVIEW -->
-<section class="learning-section" id="preview">
-  <div class="learning-grid">
-    <div class="preview-text">
-      <div class="section-label">How it works</div>
-      <h2 class="learning-heading">Change a number. Watch the answer move.</h2>
-      <p class="learning-intro">This is how the whole site works. Drag a slider and watch the results update instantly; no loading screens, no static tables.</p>
-    </div>
-    <div class="sandbox-card">
-      <div>
-        <div class="sandbox-eyebrow">Preview Live</div>
-        <h3>Dividend Discount Sandbox</h3>
-      </div>
-
-      <div class="sandbox-control">
-        <label for="r-slider"><span>Required Return (<i class="sym">r</i>)</span> <span class="val" id="r-value">10.0%</span></label>
-        <input type="range" id="r-slider" min="8" max="14" step="0.5" value="10">
-      </div>
-
-      <div class="sandbox-control">
-        <label for="g-slider"><span>Growth Rate (<i class="sym">g</i>)</span> <span class="val" id="g-value">4.0%</span></label>
-        <input type="range" id="g-slider" min="1" max="6" step="0.5" value="4">
-      </div>
-
-      <div class="sandbox-output">
-        <span class="sandbox-output-label">Intrinsic Value <small>Gordon Growth, D₁ = ₹10</small></span>
-        <span class="sandbox-output-value" id="output-value">₹0</span>
-      </div>
-
-      <div class="sandbox-bars" id="sandbox-bars">
-        <div class="bar-col"><div class="bar-track"><div class="bar" id="bar0"><em class="bar-val" id="val0"></em></div></div><span>g−1%</span></div>
-        <div class="bar-col"><div class="bar-track"><div class="bar" id="bar1"><em class="bar-val" id="val1"></em></div></div><span>g−0.5%</span></div>
-        <div class="bar-col current"><div class="bar-track"><div class="bar" id="bar2"><em class="bar-val" id="val2"></em></div></div><span>g</span></div>
-        <div class="bar-col"><div class="bar-track"><div class="bar" id="bar3"><em class="bar-val" id="val3"></em></div></div><span>g+0.5%</span></div>
-        <div class="bar-col"><div class="bar-track"><div class="bar" id="bar4"><em class="bar-val" id="val4"></em></div></div><span>g+1%</span></div>
-      </div>
-      <p class="sandbox-scale">All bars share one fixed scale, from ₹0 to ₹500.</p>
+        <div class="card-footer">
+          <span class="card-link-text">Read Topic &rarr;</span>
+        </div>
+      </a>
 
     </div>
-  </div>
-</section>
+  </section>
 
-<script>
-  (function () {
-    var rSlider = document.getElementById('r-slider');
-    var gSlider = document.getElementById('g-slider');
-    var rValue = document.getElementById('r-value');
-    var gValue = document.getElementById('g-value');
-    var outputValue = document.getElementById('output-value');
-    var D1 = 10;
-    var offsets = [-1, -0.5, 0, 0.5, 1];
-    var bars = offsets.map(function (_, i) { return document.getElementById('bar' + i); });
-    var vals = offsets.map(function (_, i) { return document.getElementById('val' + i); });
-    // Fixed chart ceiling, so bars grow and shrink as the sliders move.
-    // ₹500 is the highest the middle bar can reach (r 8%, g 6%).
-    var CEILING = 500;
+  <!-- COMING SOON -->
+  <section class="coming-soon">
+    <div class="coming-soon-badge">In Progress</div>
+    <h2 class="coming-soon-title">More Topics Coming Soon</h2>
+  </section>
 
-    function fmtPct(n) { return n.toFixed(1) + '%'; }
-    function fmtCurrency(n) { return '₹' + Math.round(n).toLocaleString('en-IN'); }
-
-    function calc() {
-      var r = parseFloat(rSlider.value) / 100;
-      var g = parseFloat(gSlider.value) / 100;
-
-      rValue.textContent = fmtPct(r * 100);
-      gValue.textContent = fmtPct(g * 100);
-
-      var current = D1 / (r - g);
-      outputValue.textContent = fmtCurrency(current);
-
-      var values = offsets.map(function (off) {
-        var gg = g + off / 100;
-        return D1 / (r - gg);
-      });
-      values.forEach(function (v, i) {
-        var pct = Math.min(100, Math.max(3, (v / CEILING) * 100));
-        bars[i].style.height = pct + '%';
-        bars[i].classList.toggle('capped', v > CEILING + 0.5);
-        vals[i].textContent = fmtCurrency(v);
-      });
-    }
-
-    rSlider.addEventListener('input', calc);
-    gSlider.addEventListener('input', calc);
-    calc();
-  })();
-</script>
-
+</div>
 
 <!-- CONTACT -->
 <section class="contact-section" id="contact">
@@ -898,60 +476,9 @@
 
 <!-- FOOTER -->
 <footer>
-  <div class="footer-logo">INFINITY <span>BY YAM</span></div>
-  <div class="footer-copy">© 2026 Infinity by Yam. All rights reserved.</div>
+  <div class="footer-logo"><span class="footer-logo-infinity">INFINITY</span> <span class="footer-logo-byyam">BY YAM</span></div>
+  <div class="footer-copy">&copy; 2026 Infinity by Yam. All rights reserved.</div>
 </footer>
-
-<script>
-  // Keep jump links (Explore, Contact) landing just below the fixed header,
-  // whatever height the header ends up at on this screen.
-  (function () {
-    var nav = document.querySelector('nav');
-    function setNavHeight() {
-      document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
-    }
-    setNavHeight();
-    window.addEventListener('resize', setNavHeight);
-    window.addEventListener('load', setNavHeight);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setNavHeight);
-  })();
-</script>
-
-<script>
-  // Products menu: tap or click to open; Non-affiliated opens Credit Card;
-  // Affiliated is shown dimmed and does nothing. Closes on outside tap or Esc.
-  (function () {
-    var btn = document.getElementById('products-btn');
-    var menu = document.getElementById('products-menu');
-    var subBtn = document.getElementById('nonaff-btn');
-    var sub = document.getElementById('nonaff-sub');
-
-    function setOpen(open) {
-      menu.classList.toggle('open', open);
-      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (!open) {
-        sub.classList.remove('open');
-        subBtn.setAttribute('aria-expanded', 'false');
-      }
-    }
-
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      setOpen(!menu.classList.contains('open'));
-    });
-
-    subBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var open = !sub.classList.contains('open');
-      sub.classList.toggle('open', open);
-      subBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    });
-
-    menu.addEventListener('click', function (e) { e.stopPropagation(); });
-    document.addEventListener('click', function () { setOpen(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
-  })();
-</script>
 
 </body>
 </html>
