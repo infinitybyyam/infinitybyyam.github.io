@@ -148,7 +148,7 @@ jobs:
               "ZAMBIA": "ZM", "ZIMBABWE": "ZW", "ÅLAND ISLANDS": "AX",
           }
           NOT_COUNTRIES = ("ZZ", "EUROPEAN UNION", "INTERNATIONAL MONETARY FUND", "MEMBER COUNTRIES OF THE AFRICAN",
-                           "SISTEMA UNITARIO")
+                           "SISTEMA UNITARIO", "ARAB MONETARY FUND")
 
           problems, notes = [], []
 
@@ -219,10 +219,18 @@ jobs:
               names = {norm(x) for x in (c.get("cap") or "").split(", ") if x}
               if c.get("capPlace"):
                   names.add(norm(c["capPlace"]))
-              for p in places:
+              # Same rule as the page: for each capital name, the biggest place with that name
+              # (Costa Rica has two San Josés); then the first of those in the city list.
+              best = {}
+              for i, p in enumerate(places):
                   if p[2] == cc and norm(p[0]) in names:
-                      return (p[3], p[4]), p[0]
-              return None, None
+                      k = norm(p[0])
+                      if k not in best or (p[5] or 0) > (places[best[k]][5] or 0):
+                          best[k] = i
+              if not best:
+                  return None, None
+              p = places[min(best.values())]
+              return (p[3], p[4]), p[0]
 
 
           query = """SELECT ?cc ?coord WHERE {
