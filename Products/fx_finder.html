@@ -761,6 +761,8 @@ async function renderMoney(p,my){
   if(cur&&!sameCur&&p.cc!==HOME)wireConverter(cur[0]);
   requestAnimationFrame(()=>m.querySelectorAll('.bar u').forEach(u=>{const w=u.style.width;u.style.width='0';requestAnimationFrame(()=>u.style.width=w)}));
 }
+function plLabel(c,h,cn,hn){const y=DATA.wb.priceLevelYear,cy=c.ply||y,hy=h.ply||y;
+  return cy===hy?`World Bank ${cy} price levels for the whole economy, not tourist prices. A rough guide.`:`World Bank price levels for the whole economy, not tourist prices: ${cn} ${cy}, ${hn} ${hy}, the newest figure for each. A rough guide.`}
 function compareCard(p,c,h){
   const rows=[];const hn=h.n,cn=c.n||p.cc;const sh=x=>x.length>11?x.slice(0,10)+'…':x;
   const pl=c.pl&&h.pl?c.pl/h.pl:null;
@@ -770,7 +772,7 @@ function compareCard(p,c,h){
     rows.push(`<div class="cmp"><div class="ck">Price level</div><div class="cl">${head}</div>
       <div class="cs">${hm(base)} spent there buys roughly what ${hm(eq)} buys at home.</div>
       <div class="bars"><div class="bar"><span>${esc(sh(hn))}</span><i><u style="width:${100/mx}%"></u></i><b>1.0</b></div><div class="bar hi"><span>${esc(sh(cn))}</span><i><u style="width:${100*pl/mx}%"></u></i><b>${pl.toFixed(1)}</b></div></div>
-      <div class="src">World Bank ${DATA.wb.priceLevelYear||''} price levels for the whole economy, not tourist prices. A rough guide.</div></div>`);
+      <div class="src">${esc(plLabel(c,h,cn,hn))}</div></div>`);
   }
   const ci=c.inf||[],hi=h.inf||[];let cl=ci[ci.length-1];let stale='';
   if(cl&&cl[0]<2022){stale='The latest World Bank inflation figure for '+cn+' is from '+cl[0]+', too old to compare.';cl=null}
