@@ -477,11 +477,15 @@ box.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-down.x
   const k=180/(W||400)*.9;rot=[down.r[0]+dx*k,Math.max(-80,Math.min(80,down.r[1]-dy*k)),0];});
 box.addEventListener('pointerup',e=>{const d=down;down=null;dragging=false;idleAt=performance.now();if(d&&!d.moved)pickAt(e)});
 box.addEventListener('pointercancel',()=>{down=null;dragging=false});
+// India's map shows all of Jammu & Kashmir and Ladakh as India, so a tap inside that area picks only Indian towns.
+// The outline is rough and drawn on the generous side.
+const JK=[[75.38,32.38],[74.78,32.52],[74.64,32.68],[74.35,32.86],[74.05,32.9],[73.85,33.0],[73.62,33.08],[73.6,33.3],[73.6,33.6],[73.5,33.9],[73.45,34.15],[73.38,34.3],[73.55,34.6],[73.8,34.85],[73.95,35.05],[73.6,35.2],[73.2,35.5],[72.9,35.75],[72.45,36.0],[72.8,36.45],[73.2,36.8],[73.9,37.0],[74.5,37.1],[75.3,37.0],[76.2,36.9],[77.5,36.3],[78.3,36.1],[79.3,36.1],[80.4,35.9],[80.5,35.2],[80.2,34.4],[79.6,33.5],[79.6,32.6],[78.6,32.35],[77.6,32.6],[76.8,32.8],[76.2,32.5],[75.7,32.25]];
+function inJK(ll){let c=false;for(let i=0,j=JK.length-1;i<JK.length;j=i++){const a=JK[i],b=JK[j];if((a[1]>ll[1])!==(b[1]>ll[1])&&ll[0]<(b[0]-a[0])*(ll[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function pickAt(e){
   const b=cv.getBoundingClientRect();const ll=proj.invert([e.clientX-b.left,e.clientY-b.top]);if(!ll||isNaN(ll[0]))return;
   if(G.geoDistance(ll,[-rot[0],-rot[1]])>1.5)return;
-  let best=null,bs=1e9;
-  for(const p of P){const d=G.geoDistance(ll,[p.lng,p.lat]);if(d>0.03)continue;const s=d-Math.log10((p.pop||1)+10)*0.0025;if(s<bs){bs=s;best=p}}
+  let best=null,bs=1e9;const onlyIN=inJK(ll);
+  for(const p of P){if(onlyIN&&p.cc!=='IN')continue;const d=G.geoDistance(ll,[p.lng,p.lat]);if(d>0.03)continue;const s=d-Math.log10((p.pop||1)+10)*0.0025;if(s<bs){bs=s;best=p}}
   if(best)choose(best,'globe');else say('Nothing on the list right there. Try a spot nearer a town.');
 }
 new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(box);
