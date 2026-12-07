@@ -421,10 +421,20 @@
   }
   .brand-col .learning-points { align-self: start; }
 
+  /* ── JOURNAL: a small section after Learning and Tools ── */
+  .journal-home { padding-top: 4rem; padding-bottom: 4rem; }
+  .journal-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: center; }
+  .journal-strip .learning-heading { margin-bottom: 0.75rem; }
+  .journal-strip .learning-intro { margin-bottom: 0; }
+  .journal-card { height: auto; justify-content: flex-start; }
+  .journal-card .unified-text { margin-bottom: 1.75rem; }
+  .journal-card .btn-primary { align-self: flex-start; }
+
   .preview-text { align-self: center; min-width: 0; }
   .preview-text .learning-intro { margin-bottom: 0; }
 
   @media (max-width: 900px) {
+    .journal-strip { grid-template-columns: 1fr; gap: 1.75rem; }
     .learning-grid { grid-template-columns: 1fr; }
     .brand-grid { grid-template-rows: none; row-gap: 2.5rem; }
     .brand-col { display: flex; flex-direction: column; grid-row: auto; }
@@ -616,6 +626,24 @@
           <li><span class="pt-num">03</span><div><strong><a href="https://infinitybyyam.github.io/Tools/fx_finder.html" style="color: inherit;">FX Rate Finder</a>:</strong> Any city’s or country’s money in yours, with the date and source of the rate.</div></li>
         </ol>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- JOURNAL -->
+<section class="learning-section journal-home" id="journal">
+  <div class="journal-strip">
+    <div>
+      <h2 class="learning-heading">
+        <a href="https://infinitybyyam.github.io/Journal/" style="color: inherit; text-decoration: none; transition: color 0.2s ease;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='inherit'">Journal</a>
+      </h2>
+      <p class="learning-intro">Plan your year in threes, spend a few minutes on each day, and keep any day as a picture to save or share.</p>
+    </div>
+    <div class="status-card journal-card">
+      <div class="status-badge">New</div>
+      <h3>Your days stay yours</h3>
+      <p class="unified-text">Everything you write stays on your own device. No sign-up, and nothing is sent anywhere.</p>
+      <a href="https://infinitybyyam.github.io/Journal/" class="btn-primary">Open the Journal</a>
     </div>
   </div>
 </section>
