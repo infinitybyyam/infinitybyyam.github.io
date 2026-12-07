@@ -64,21 +64,42 @@
   .invalid .msg { display: block; }
   .invalid .needs-valid { display: none; }
 
-  /* PHONES: each division becomes a small block, name on top, four figures in two rows under it */
+  /* PHONES: each division is three short lines: the name, the government's two figures on one line,
+     then the amount box with your weight beside it */
   @media (max-width: 760px) {
     .tr.th { display: none; }
-    .tr { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem .9rem; padding: .9rem 0; align-items: start; }
-    .dname { grid-column: 1 / -1; }
-    .num { text-align: left; }
-    .num .lab { display: block; font-size: .65rem; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--faint); margin-bottom: .15rem; }
+    .tr { grid-template-columns: auto auto minmax(0, 1fr) auto; gap: .45rem 1rem; padding: .85rem 0; align-items: center; }
+    .tr > :nth-child(1) { grid-row: 1; grid-column: 1 / -1; }
+    .tr > :nth-child(2) { grid-row: 2; grid-column: 1; }
+    .tr > :nth-child(3) { grid-row: 2; grid-column: 2 / -1; }
+    .tr > :nth-child(4) { grid-row: 3; grid-column: 1 / 4; }
+    .tr > :nth-child(5) { grid-row: 3; grid-column: 4; }
+    .num { text-align: left; font-size: .85rem; }
+    .tr > :nth-child(2), .tr > :nth-child(3) { white-space: nowrap; min-width: max-content; }
+    .num .lab { display: inline; font-size: .62rem; font-weight: 600; letter-spacing: .8px; text-transform: uppercase; color: var(--faint); margin-right: .35rem; }
+    .num.mine { text-align: right; font-size: .95rem; min-width: 4.2rem; }
+    .num.mine .lab { display: block; margin: 0 0 .1rem; }
     .cell-spend { display: block; }
+    .cell-spend .lab { display: none; }
+    .tr.total { padding-top: 1rem; }
     .tr.total .num:empty { display: none; }
+    .tr.total > :nth-child(4) { text-align: right; padding-right: .9rem; font-size: .95rem; }
+    .tr.total > :nth-child(4) .lab { display: none; }
+    .tr.total > :nth-child(5) { text-align: right; }
+    .tr.total > :nth-child(5) .lab { display: block; margin: 0 0 .1rem; }
     .duo { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* Very narrow phones: inflation goes under the government weight instead of beside it */
+  @media (max-width: 340px) {
+    .tr > :nth-child(3) { grid-column: 1 / -1; grid-row: 3; margin-top: -.2rem; }
+    .tr > :nth-child(4) { grid-row: 4; }
+    .tr > :nth-child(5) { grid-row: 4; }
   }
   @media (max-width: 420px) {
     .seg button { padding: .5rem .75rem; letter-spacing: .6px; }
     .cell-spend .box { padding: 0 .4rem; }
     .cell-spend .box input { font-size: .9rem; padding: .45rem .15rem; }
+    .tr.total > :nth-child(4) { padding-right: .65rem; }
   }
 </style>
 </head>
