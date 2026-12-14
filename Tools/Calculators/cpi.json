@@ -5,21 +5,21 @@
  "weightsSource": "First press release of CPI (Base 2024=100), MoSPI, 12 February 2026",
  "fetchedVia": "MoSPI API (api.mospi.gov.in)",
  "dataYear": 2026,
- "dataMonth": 10,
- "dataLabel": "October 2026",
- "updated": "2026-11-15",
+ "dataMonth": 11,
+ "dataLabel": "November 2026",
+ "updated": "2026-12-14",
  "headline": {
   "rural": {
-   "index": 110.73,
-   "inflation": 6.63
+   "index": 111.18,
+   "inflation": 6.74
   },
   "urban": {
-   "index": 109.22,
-   "inflation": 5.41
+   "index": 109.5,
+   "inflation": 5.46
   },
   "combined": {
-   "index": 110.05,
-   "inflation": 6.09
+   "index": 110.43,
+   "inflation": 6.17
   }
  },
  "divisions": [
@@ -32,14 +32,14 @@
     "combined": 36.753
    },
    "index": {
-    "rural": 112.83,
-    "urban": 112.7,
-    "combined": 112.78
+    "rural": 113.55,
+    "urban": 113.25,
+    "combined": 113.44
    },
    "inflation": {
-    "rural": 8.7,
-    "urban": 8.19,
-    "combined": 8.51
+    "rural": 8.83,
+    "urban": 8.31,
+    "combined": 8.64
    }
   },
   {
@@ -51,14 +51,14 @@
     "combined": 2.989
    },
    "index": {
-    "rural": 108.8,
-    "urban": 109.28,
-    "combined": 108.95
+    "rural": 109.2,
+    "urban": 109.66,
+    "combined": 109.34
    },
    "inflation": {
-    "rural": 4.7,
-    "urban": 5.42,
-    "combined": 4.93
+    "rural": 4.92,
+    "urban": 5.68,
+    "combined": 5.15
    }
   },
   {
@@ -70,14 +70,14 @@
     "combined": 6.383
    },
    "index": {
-    "rural": 111.8,
-    "urban": 108.45,
-    "combined": 110.52
+    "rural": 112.99,
+    "urban": 109.26,
+    "combined": 111.57
    },
    "inflation": {
-    "rural": 5.61,
-    "urban": 3.89,
-    "combined": 4.96
+    "rural": 6.41,
+    "urban": 4.52,
+    "combined": 5.7
    }
   },
   {
@@ -89,14 +89,14 @@
     "combined": 17.665
    },
    "index": {
-    "rural": 105.62,
-    "urban": 104.11,
-    "combined": 104.67
+    "rural": 106.16,
+    "urban": 104.4,
+    "combined": 105.05
    },
    "inflation": {
-    "rural": 3.73,
-    "urban": 2.41,
-    "combined": 2.9
+    "rural": 4.17,
+    "urban": 2.66,
+    "combined": 3.22
    }
   },
   {
@@ -108,14 +108,14 @@
     "combined": 4.469
    },
    "index": {
-    "rural": 107.27,
-    "urban": 105.98,
-    "combined": 106.72
+    "rural": 108.17,
+    "urban": 106.52,
+    "combined": 107.46
    },
    "inflation": {
-    "rural": 4.37,
-    "urban": 3.36,
-    "combined": 3.94
+    "rural": 5.15,
+    "urban": 3.86,
+    "combined": 4.6
    }
   },
   {
@@ -127,14 +127,14 @@
     "combined": 6.1
    },
    "index": {
-    "rural": 105.35,
-    "urban": 106.18,
-    "combined": 105.67
+    "rural": 105.86,
+    "urban": 106.69,
+    "combined": 106.18
    },
    "inflation": {
-    "rural": 1.98,
-    "urban": 2.16,
-    "combined": 2.05
+    "rural": 2.39,
+    "urban": 2.59,
+    "combined": 2.47
    }
   },
   {
@@ -146,14 +146,14 @@
     "combined": 8.796
    },
    "index": {
-    "rural": 106.49,
-    "urban": 106.1,
-    "combined": 106.31
+    "rural": 106.74,
+    "urban": 106.31,
+    "combined": 106.55
    },
    "inflation": {
-    "rural": 5.95,
-    "urban": 5.71,
-    "combined": 5.84
+    "rural": 6.12,
+    "urban": 5.82,
+    "combined": 5.98
    }
   },
   {
@@ -165,14 +165,14 @@
     "combined": 3.609
    },
    "index": {
-    "rural": 106.83,
-    "urban": 106.14,
-    "combined": 106.53
+    "rural": 107.08,
+    "urban": 106.43,
+    "combined": 106.79
    },
    "inflation": {
-    "rural": 3.22,
-    "urban": 3.09,
-    "combined": 3.16
+    "rural": 3.46,
+    "urban": 3.38,
+    "combined": 3.42
    }
   },
   {
@@ -184,14 +184,14 @@
     "combined": 1.516
    },
    "index": {
-    "rural": 106.42,
-    "urban": 105.45,
-    "combined": 105.93
+    "rural": 107.18,
+    "urban": 106.08,
+    "combined": 106.63
    },
    "inflation": {
-    "rural": 2.99,
-    "urban": 2.05,
-    "combined": 2.52
+    "rural": 3.64,
+    "urban": 2.33,
+    "combined": 2.98
    }
   },
   {
@@ -203,14 +203,14 @@
     "combined": 3.333
    },
    "index": {
-    "rural": 107.82,
-    "urban": 110.09,
-    "combined": 109.19
+    "rural": 107.96,
+    "urban": 110.13,
+    "combined": 109.27
    },
    "inflation": {
-    "rural": 3.1,
-    "urban": 4.61,
-    "combined": 4.02
+    "rural": 3.2,
+    "urban": 4.28,
+    "combined": 3.86
    }
   },
   {
@@ -222,14 +222,14 @@
     "combined": 3.348
    },
    "index": {
-    "rural": 115.09,
-    "urban": 116.2,
-    "combined": 115.68
+    "rural": 116.15,
+    "urban": 116.99,
+    "combined": 116.6
    },
    "inflation": {
-    "rural": 10.24,
-    "urban": 9.9,
-    "combined": 10.06
+    "rural": 11.07,
+    "urban": 10.44,
+    "combined": 10.73
    }
   },
   {
@@ -241,14 +241,14 @@
     "combined": 5.038
    },
    "index": {
-    "rural": 125.25,
-    "urban": 123.52,
-    "combined": 124.5
+    "rural": 122.11,
+    "urban": 120.73,
+    "combined": 121.51
    },
    "inflation": {
-    "rural": 10.84,
-    "urban": 9.24,
-    "combined": 10.14
+    "rural": 7.46,
+    "urban": 6.09,
+    "combined": 6.87
    }
   }
  ]
