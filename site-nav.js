@@ -5,6 +5,20 @@
    Header: logo, Home, Learning, Tools (Calculators, Credit Card Finder, FX Rate Finder), Journal, Contact.
    Change the header here and every page that loads this file follows. */
 (function () {
+  // Visitor counts: Cloudflare Web Analytics (free, no cookies, no individual visitors tracked).
+  // Runs only on the live site, never on preview copies. Not on the Journal: master rule 12b says no tracking there.
+  // When the site moves to its own domain, change the hostname below.
+  (function () {
+    if (location.hostname !== 'infinitybyyam.github.io') return;
+    if (/^\/Journal(\/|$)/i.test(location.pathname)) return;
+    if (document.querySelector('script[data-cf-beacon]')) return;
+    var s = document.createElement('script');
+    s.defer = true;
+    s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    s.setAttribute('data-cf-beacon', '{"token": "04c83f15601148ae9f95f829a434141c"}');
+    (document.head || document.documentElement).appendChild(s);
+  })();
+
   if (document.getElementById('yam-nav')) return;
 
   var SITE = 'https://infinitybyyam.github.io/';
