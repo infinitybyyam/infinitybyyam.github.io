@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Applications · Infinity by Yam</title>
-<meta name="description" content="Apps by Infinity by Yam. The Dailies: a private journal for Windows, free on the Microsoft Store.">
+<meta name="description" content="Applications by Infinity by Yam. The Dailies: a private journal for Windows, coming soon to the Microsoft Store.">
 <link rel="canonical" href="https://infinitybyyam.github.io/Applications/">
 <link rel="icon" type="image/png" sizes="32x32" href="https://infinitybyyam.github.io/favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="https://infinitybyyam.github.io/favicon-16.png">
@@ -40,8 +40,7 @@
 
   main { flex: 1; position: relative; z-index: 1; padding: calc(var(--nav-h) + 3rem) 6% 5rem; }
   .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--red); }
-  h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(3.2rem, 9vw, 5.5rem); line-height: .92; letter-spacing: 1px; margin-top: .6rem; }
-  .intro { color: var(--muted); max-width: 46ch; margin-top: 1rem; font-size: 1.02rem; }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(3.2rem, 9vw, 5.5rem); line-height: .92; letter-spacing: 1px; }
 
   /* the boxes */
   .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 3rem; }
@@ -79,6 +78,8 @@
     box-shadow: 0 6px 24px rgba(229,9,20,0.35); transition: background .2s, transform .2s;
   }
   .btn-store:hover { background: var(--red-dark); transform: translateY(-2px); }
+  .btn-store.is-soon { cursor: default; }
+  .btn-store.is-soon:hover { background: var(--red); transform: none; }
   .btn-store svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .btn-store small { display: block; font-size: .68rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; opacity: .85; line-height: 1.2; }
   .btn-store span { line-height: 1.25; }
@@ -141,9 +142,7 @@
 <script src="https://infinitybyyam.github.io/site-nav.js"></script>
 
 <main>
-  <p class="eyebrow">Applications</p>
-  <h1>Apps by Infinity by Yam</h1>
-  <p class="intro">Made for your own device. What you put in stays with you.</p>
+  <h1>Applications for You</h1>
 
   <div class="apps">
 
@@ -161,17 +160,19 @@
         <p class="for">For Windows</p>
       </div>
       <div class="actions">
+        <!-- Until the app is live on the Store this is a label, not a link. When it is live, use:
         <a class="btn-store" href="https://apps.microsoft.com/detail/9P1M7KGC6QSC" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4.5 20.5h15"/></svg>
           <span><small>Get it from the</small>Microsoft Store</span>
-        </a>
+        </a> -->
+        <span class="btn-store is-soon"><span><small>Coming to the</small>Microsoft Store soon</span></span>
         <button type="button" class="link-policy" data-policy="dailies">Privacy policy</button>
       </div>
     </article>
 
     <!-- NEXT APP -->
-    <article class="app soon" aria-label="Coming soon">
-      <p class="soon-word">Coming <b>soon</b></p>
+    <article class="app soon" aria-label="More applications coming soon">
+      <p class="soon-word">More Applications <b>Coming Soon</b></p>
     </article>
 
   </div>
