@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applications · Infinity by Yam</title>
+<meta name="description" content="Apps by Infinity by Yam. The Dailies: a private journal for Windows, free on the Microsoft Store.">
+<link rel="canonical" href="https://infinitybyyam.github.io/Applications/">
+<link rel="icon" type="image/png" sizes="32x32" href="https://infinitybyyam.github.io/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="https://infinitybyyam.github.io/favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://infinitybyyam.github.io/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ── Applications: the apps by Infinity by Yam ──
+     One box per app. The privacy policy of each app opens in a pop-up;
+     /Applications/#privacy opens The Dailies' policy directly (the address given to the Store). */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --red: #E50914; --red-dark: #b00710;
+    --black: #080808; --surface: #121212; --surface2: #1a1a1a;
+    --text: #f5f5f7; --muted: #a1a1a6; --faint: #6e6e73;
+    --line: rgba(255,255,255,0.07);
+  }
+  html { --nav-h: 106px; }
+  body {
+    background: var(--black); color: var(--text);
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif; line-height: 1.6;
+    -webkit-font-smoothing: antialiased; overflow-x: hidden;
+    min-height: 100vh; display: flex; flex-direction: column; position: relative;
+  }
+  body::before {
+    content: ''; position: absolute; top: -260px; left: 50%; transform: translateX(-50%);
+    width: 1100px; max-width: 100%; height: 520px; pointer-events: none; z-index: 0;
+    background: radial-gradient(ellipse at center, rgba(229,9,20,.32), transparent 64%);
+  }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  html.lock { overflow: hidden; }
+
+  main { flex: 1; position: relative; z-index: 1; padding: calc(var(--nav-h) + 3rem) 6% 5rem; }
+  .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 4px; text-transform: uppercase; color: var(--red); }
+  h1 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(3.2rem, 9vw, 5.5rem); line-height: .92; letter-spacing: 1px; margin-top: .6rem; }
+  .intro { color: var(--muted); max-width: 46ch; margin-top: 1rem; font-size: 1.02rem; }
+
+  /* the boxes */
+  .apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; margin-top: 3rem; }
+  .app {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 2rem;
+    background: linear-gradient(160deg, var(--surface2), var(--surface)); border: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 1.5rem; min-height: 420px;
+  }
+  .app.live::before {
+    content: ''; position: absolute; inset: -40% -20% auto auto; width: 70%; height: 80%; pointer-events: none;
+    background: radial-gradient(circle, rgba(229,9,20,.18), transparent 65%);
+  }
+
+  /* The Dailies' logo, drawn here: red viewfinder corners around the name */
+  .vf { position: relative; align-self: flex-start; padding: 1.1rem 1.4rem 0.9rem; }
+  .vf i { position: absolute; width: 18px; height: 18px; border: 2px solid var(--red); }
+  .vf i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+  .vf i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; }
+  .vf i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; }
+  .vf i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; }
+  .vf-pre { font-family: 'DM Mono', monospace; font-size: 0.66rem; letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: .5rem; }
+  .vf-pre::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--red); box-shadow: 0 0 8px var(--red); }
+  .vf-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.8rem, 6vw, 3.8rem); line-height: .95; letter-spacing: 1.5px; margin-top: .35rem; color: #fff; }
+  .vf-name b { font-weight: 400; color: var(--red); }
+
+  .app-text { display: flex; flex-direction: column; gap: .7rem; }
+  .app-text p { color: var(--text); max-width: 46ch; }
+  .app-text .plain { color: var(--muted); font-size: .95rem; }
+  .for { font-family: 'DM Mono', monospace; font-size: .72rem; letter-spacing: 2px; text-transform: uppercase; color: var(--faint); }
+
+  .actions { margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: .9rem 1.4rem; }
+  .btn-store {
+    display: inline-flex; align-items: center; gap: .7rem; padding: .85rem 1.4rem; border-radius: 12px;
+    background: var(--red); color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem;
+    box-shadow: 0 6px 24px rgba(229,9,20,0.35); transition: background .2s, transform .2s;
+  }
+  .btn-store:hover { background: var(--red-dark); transform: translateY(-2px); }
+  .btn-store svg { width: 20px; height: 20px; flex: none; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-store small { display: block; font-size: .68rem; font-weight: 500; letter-spacing: 1px; text-transform: uppercase; opacity: .85; line-height: 1.2; }
+  .btn-store span { line-height: 1.25; }
+  .link-policy {
+    background: none; border: 0; padding: 0; cursor: pointer; font: inherit; font-size: .92rem; color: var(--muted);
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.25);
+  }
+  .link-policy:hover { color: var(--text); text-decoration-color: var(--red); }
+
+  /* the second box: coming soon */
+  .app.soon { align-items: center; justify-content: center; text-align: center; border-style: dashed; border-color: rgba(255,255,255,.12); background: transparent; }
+  .soon-word { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.6rem, 6vw, 3.6rem); letter-spacing: 1.5px; line-height: 1; color: #fff; }
+  .soon-word b { font-weight: 400; color: var(--red); }
+
+  /* the privacy policy pop-up */
+  dialog {
+    width: min(720px, 92vw); max-height: 88vh; margin: auto; padding: 0; border-radius: 20px;
+    background: #0e0e0e; color: var(--text); border: 1px solid rgba(255,255,255,.1);
+    box-shadow: 0 30px 80px rgba(0,0,0,.7);
+  }
+  dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  .pol { display: flex; flex-direction: column; max-height: 88vh; }
+  .pol-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; padding: 1.6rem 1.8rem 1.2rem; border-bottom: 1px solid #242424; }
+  .pol-head h2 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: clamp(2.2rem, 7vw, 3rem); line-height: .95; letter-spacing: 1px; margin-top: .3rem; }
+  .pol-head h2 em { font-style: normal; color: var(--red); }
+  .pol-head .meta { color: var(--muted); font-size: .85rem; margin-top: .5rem; }
+  .close {
+    flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255,255,255,.15);
+    background: transparent; color: var(--text); font-size: 1.3rem; line-height: 1; cursor: pointer;
+  }
+  .close:hover { border-color: var(--red); background: rgba(229,9,20,.1); }
+  .pol-body { overflow-y: auto; padding: .4rem 1.8rem 1.8rem; overscroll-behavior: contain; }
+  .pol-body section { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid #242424; }
+  .pol-body section:first-child { border-top: 0; padding-top: .6rem; }
+  .pol-body h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 1.6rem; letter-spacing: .5px; line-height: 1; }
+  .pol-body p { font-size: 1rem; margin-top: .5rem; max-width: 620px; }
+
+  footer { position: relative; z-index: 1; padding: 2.5rem 6%; border-top: 1px solid rgba(255,255,255,0.06); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+  .footer-logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; color: var(--text); letter-spacing: 2px; }
+  .footer-logo span { color: var(--red); }
+  .footer-copy { font-size: 0.8rem; color: var(--faint); }
+
+  @media (max-width: 900px) {
+    .apps { grid-template-columns: minmax(0, 1fr); }
+    .app { min-height: 0; }
+    .app.soon { min-height: 200px; }
+  }
+  @media (max-width: 768px) {
+    main { padding: calc(var(--nav-h) + 2rem) 5% 3.5rem; }
+    .app { padding: 1.4rem; border-radius: 18px; }
+    .pol-head { padding: 1.2rem 1.2rem 1rem; }
+    .pol-body { padding: .2rem 1.2rem 1.4rem; }
+    footer { padding-left: 5%; padding-right: 5%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SITE HEADER: comes from one shared file, so every page shows the same header -->
+<script src="https://infinitybyyam.github.io/site-nav.js"></script>
+
+<main>
+  <p class="eyebrow">Applications</p>
+  <h1>Apps by Infinity by Yam</h1>
+  <p class="intro">Made for your own device. What you put in stays with you.</p>
+
+  <div class="apps">
+
+    <!-- THE DAILIES -->
+    <article class="app live" aria-labelledby="dailies-name">
+      <div class="vf" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <div class="vf-pre">Infinity by YAM presents</div>
+        <div class="vf-name">The <b>Dailies</b></div>
+      </div>
+      <h2 id="dailies-name" hidden>The Dailies</h2>
+      <div class="app-text">
+        <p>A few quiet minutes each night: three things that mattered, the day in one line, how it felt, and a few words in your own voice.</p>
+        <p class="plain">Free. Offline. No account, no ads, no tracking. Your footage never leaves your device.</p>
+        <p class="for">For Windows</p>
+      </div>
+      <div class="actions">
+        <a class="btn-store" href="https://apps.microsoft.com/detail/9P1M7KGC6QSC" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4.5 20.5h15"/></svg>
+          <span><small>Get it from the</small>Microsoft Store</span>
+        </a>
+        <button type="button" class="link-policy" data-policy="dailies">Privacy policy</button>
+      </div>
+    </article>
+
+    <!-- NEXT APP -->
+    <article class="app soon" aria-label="Coming soon">
+      <p class="soon-word">Coming <b>soon</b></p>
+    </article>
+
+  </div>
+</main>
+
+<!-- THE DAILIES PRIVACY POLICY: the same words as the policy inside the app
+     (js/22-moments.js, POLICY); change both together. -->
+<dialog id="policy-dailies" aria-labelledby="policy-title">
+  <div class="pol">
+    <div class="pol-head">
+      <div>
+        <p class="eyebrow">The Dailies</p>
+        <h2 id="policy-title">Privacy <em>policy</em></h2>
+        <p class="meta">The Dailies · Infinity by Yam · Last updated 22 December 2026</p>
+      </div>
+      <button type="button" class="close" aria-label="Close the privacy policy">&times;</button>
+    </div>
+    <div class="pol-body">
+      <section>
+        <h3>In short</h3>
+        <p>Everything you write in The Dailies stays on your device. We never see it, receive it or store it anywhere.</p>
+      </section>
+      <section>
+        <h3>What the app keeps, and where</h3>
+        <p>Your entries, photos, name, birthday and settings are saved in the app's own folder on your device. Photos you add are copied there in a smaller size; your original pictures are not changed.</p>
+      </section>
+      <section>
+        <h3>What we collect</h3>
+        <p>Nothing. The Dailies has no account and no sign-up. It does not connect to the internet, and it has no ads, no analytics and no tracking of any kind. We don't sell or share anyone's information.</p>
+      </section>
+      <section>
+        <h3>Backups</h3>
+        <p>A backup is saved only where you choose. If you pick a folder that a cloud service keeps in sync (such as OneDrive, Google Drive or Dropbox), that copy is handled by that service under its own terms.</p>
+      </section>
+      <section>
+        <h3>Pictures you share</h3>
+        <p>"Keep your day" makes a picture on your device. Nothing is shared unless you share it yourself; once shared, the place you post it applies its own terms.</p>
+      </section>
+      <section>
+        <h3>Password</h3>
+        <p>If you set a password, your journal and photos are locked with it on your device. We don't know your password and can't recover it.</p>
+      </section>
+      <section>
+        <h3>Reminders</h3>
+        <p>The evening reminder is a notification made on your device. It can come even when The Dailies is closed, and it never needs the internet.</p>
+      </section>
+      <section>
+        <h3>Feedback</h3>
+        <p>If you email us at "infinitybyyam@gmail.com", we receive your email address and your message, and use them only to reply. Ask us and we will delete them.</p>
+      </section>
+      <section>
+        <h3>Removing your data</h3>
+        <p>Erase everything in Settings removes your journal and its photos from your device. Depending on your device, uninstalling may leave your journal in place, so it's there if you install again. Use Erase everything first if you want it gone. Backups you saved elsewhere are never touched.</p>
+      </section>
+      <section>
+        <h3>Changes</h3>
+        <p>If this policy changes, the new version comes with an app update and shows here.</p>
+      </section>
+    </div>
+  </div>
+</dialog>
+
+<footer>
+  <div class="footer-logo">INFINITY <span>BY YAM</span></div>
+  <div class="footer-copy">© 2026 Infinity by Yam. All rights reserved.</div>
+</footer>
+
+<script>
+  // Space under the fixed shared header, whatever its height on this screen.
+  (function () {
+    function setNavHeight() {
+      var nav = document.getElementById('yam-nav');
+      if (nav) document.documentElement.style.setProperty('--nav-h', nav.offsetHeight + 'px');
+    }
+    setNavHeight();
+    window.addEventListener('resize', setNavHeight);
+    window.addEventListener('load', setNavHeight);
+  })();
+
+  // The privacy policy pop-up. Opens from the button, or straight away when the
+  // address ends in #privacy (the link given to the Microsoft Store).
+  (function () {
+    var dlg = document.getElementById('policy-dailies');
+    var HASH = '#privacy';
+    function open() {
+      if (dlg.open) return;
+      if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+      document.documentElement.classList.add('lock');
+      dlg.querySelector('.pol-body').scrollTop = 0;
+      if (location.hash !== HASH && history.replaceState) history.replaceState(null, '', HASH);
+    }
+    function close() {
+      if (dlg.open) { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); }
+    }
+    dlg.addEventListener('close', function () {
+      document.documentElement.classList.remove('lock');
+      if (location.hash === HASH && history.replaceState) history.replaceState(null, '', location.pathname + location.search);
+    });
+    document.querySelector('[data-policy="dailies"]').addEventListener('click', open);
+    dlg.querySelector('.close').addEventListener('click', close);
+    // a click on the dimmed area outside the box closes it
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+    function fromHash() { if (location.hash === HASH) open(); }
+    window.addEventListener('hashchange', fromHash);
+    fromHash();
+  })();
+</script>
+
+</body>
+</html>
