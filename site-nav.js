@@ -2,7 +2,7 @@
    Loaded by every page except the Learning chapter pages (those keep their own
    "Back to Learning" header from Learning/frame.js). Put it as the first thing
    inside <body>: it adds the header at the top of the page, with its own styles.
-   Header: logo, Home, Learning, Tools (Calculators, Credit Card Finder, FX Rate Finder), Journal, Contact.
+   Header: logo, Home, Learning, Tools (Calculators, Credit Card Finder, FX Rate Finder), Applications, Contact.
    Change the header here and every page that loads this file follows. */
 (function () {
   // Visitor counts: Cloudflare Web Analytics (free, no cookies, no individual visitors tracked).
@@ -59,10 +59,14 @@
       '#yam-nav .ysn-menu{top:100%;left:5%;right:5%;min-width:0}' +
       '#yam-nav .ysn-menu a{padding:.85rem 1.1rem;white-space:normal}' +
     '}' +
-    // very narrow phones: a little less space between links so all five stay on one line
-    '@media (max-width:380px){' +
-      '#yam-nav .ysn-links{gap:.8rem}' +
+    // narrow phones: a little less space between links so all five stay on one line
+    '@media (max-width:440px){' +
+      '#yam-nav .ysn-links{gap:.9rem}' +
       '#yam-nav .ysn-links a,#yam-nav .ysn-tools{letter-spacing:.5px}' +
+    '}' +
+    '@media (max-width:380px){' +
+      '#yam-nav .ysn-links{gap:.55rem}' +
+      '#yam-nav .ysn-links a,#yam-nav .ysn-tools{font-size:.68rem;letter-spacing:.2px}' +
     '}';
 
   var style = document.createElement('style');
@@ -96,7 +100,7 @@
             TOOLS.map(function (t) { return '<li>' + link(t[0], t[1]) + '</li>'; }).join('') +
           '</ul>' +
         '</li>' +
-        '<li>' + link('Journal', SITE + 'Journal/') + '</li>' +
+        '<li>' + link('Applications', SITE + 'Applications/') + '</li>' +
         '<li><a href="mailto:infinitybyyam@gmail.com">Contact</a></li>' +
       '</ul>' +
     '</nav>';
